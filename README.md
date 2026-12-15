@@ -62,6 +62,13 @@ python3 -m http.server 8000
 # depois acesse http://localhost:8000
 ```
 
+## Outros projetos
+
+- [Checkout-Torra-Clara](https://github.com/GuilhermeAugusto78/Checkout-Torra-Clara) — página de checkout em HTML criada para e-commerce.
+- [Rubik-s-Cube-email-campanha](https://github.com/GuilhermeAugusto78/Rubik-s-Cube-email-campanha) — e-mail de campanha focado em recuperação de carrinhos abandonados.
+- [Sistema-simples](https://github.com/GuilhermeAugusto78/Sistema-simples) — sistema de pedidos para loja, com formulário e quadro de status.
+- [lista-de-filme](https://github.com/GuilhermeAugusto78/lista-de-filme) — lista de filmes em HTML, CSS e JavaScript, projeto de estudo de front-end.
+
 ## Autor
 
 **Guilherme Augusto** — desenvolvedor de e-commerce em formação, com experiência prática operando loja própria na Shopify e como seller em marketplace.
