@@ -8,69 +8,34 @@ Quem compra um travesseiro ortopédico online não consegue testar o produto ant
 
 ## Funcionalidades
 
-- **Primeira dobra completa:** barra de frete grátis e 5% de desconto no Pix em carrossel animado, galeria de imagens com vídeo dentro da própria galeria, título focado no benefício (alívio cervical), prova social e seleção de kits (1 unidade e Kit Casal) com preço atualizado em tempo real.
-- **Bloco de dor e solução:** nomeia o problema (dor cervical, noites mal dormidas) e apresenta a solução com demonstrações animadas ao longo da página.
-- **Tabela comparativa** "SonoAlinhado vs. travesseiro comum", para o visitante se convencer sem sair da página.
-- **Garantia de teste por 30 noites**, reduzindo o risco percebido da compra.
-- **Avaliações com foto** e carregamento de mais avaliações sob demanda.
-- **Barra fixa de compra (sticky)** que acompanha a rolagem com kit e preço selecionados.
-- **Checkout simulado em modal** (`<dialog>`): resumo do pedido, forma de pagamento (Pix com desconto ou cartão), máscara e validação de CEP com estimativa de entrega, tela de confirmação e botão para copiar o resumo do pedido.
-- **FAQ** em acordeão e rodapé completo com políticas da loja.
-- **Vídeos inteligentes:** tocam apenas quando estão visíveis na tela (`IntersectionObserver`), economizando dados e bateria no celular.
-- **Tema claro/escuro** automático conforme a preferência do sistema (`prefers-color-scheme`).
-
-## Estrutura do projeto
-
-```
-.
-├── index.html      # marcação da página
-├── css/
-│   └── style.css   # estilos (layout mobile-first, animações, tema escuro)
-├── js/
-│   └── script.js   # interações (kits, galeria, vídeos, checkout, CEP)
-└── README.md
-```
+- **Primeira dobra completa:** barra de frete grátis e 5% de desconto no Pix em carrossel animado, galeria do produto, nota 4,9/5 com 2.847 avaliações, preço com desconto (de R$ 297,00 por R$ 189,90 no Pix) e CTA direto
+- **Galeria de produto** com miniaturas clicáveis e troca de imagem
+- **Seção de dores:** "Você acorda com…" — dor no pescoço, formigamento, sono leve, travesseiro esquentando
+- **Como funciona:** 4 passos — descompacte e deixe expandir, ajuste a altura com as camadas, durma de lado ou de costas, teste por 30 noites
+- **Tabela comparativa** SonoAlinhado × travesseiro comum (material, altura ajustável, capa removível, garantia, suporte)
+- **Prova social:** avaliações com nome, cidade, estrelas e selo de compra verificada
+- **Garantia de 30 noites** com devolução e reembolso
+- **FAQ em acordeão:** altura, uso de costas/barriga, troca da capa, prazo de entrega, garantia
+- **Barra fixa de compra no mobile** com preço e botão "Comprar agora", respeitando a área segura do aparelho
+- **CTA de WhatsApp flutuante** para atendimento pré-venda
+- **Contagem regressiva** de 15 minutos para a oferta
+- **Animações de entrada** ao rolar a página (IntersectionObserver), com fallback de acessibilidade para quem prefere menos movimento
 
 ## Tecnologias
 
-- **HTML5** semântico
-- **CSS3** — layout responsivo mobile-first, variáveis CSS, animações e tema escuro
-- **JavaScript** puro (vanilla) — sem frameworks nem dependências
+- HTML5 semântico
+- CSS3 (variáveis, Flexbox, Grid, media queries — layout mobile-first)
+- JavaScript puro (sem frameworks): carrossel, galeria, acordeão, contagem regressiva, animações de scroll
 
-## Decisões de UX e conversão
+## Como rodar
 
-- **Mobile-first:** a maior parte do tráfego de e-commerce no Brasil vem do celular, então a página foi desenhada primeiro para tela pequena — imagem principal em retrato grande e leitura em uma coluna.
-- **Barra do topo em carrossel animado:** as frases de frete grátis e desconto no Pix se repetem em loop, mantendo o incentivo visível sem ocupar espaço fixo.
-- **Vídeo dentro da galeria:** a demonstração do produto fica no mesmo lugar das fotos, onde o olhar já está, em vez de um bloco separado que muita gente pula.
-- **Demonstrações animadas ao longo da página:** pequenas animações mostram o funcionamento do produto em vários pontos da rolagem, reforçando o benefício sem exigir clique.
-- **Pix em destaque:** desconto de 5% no Pix comunicado já na primeira dobra, alinhado ao hábito de pagamento brasileiro.
-- **Kits na primeira dobra:** preço e opção de Kit Casal visíveis de imediato, para aumentar o ticket médio sem esconder o custo.
-
-## Como rodar localmente
-
-Não precisa instalar nada. Clone o repositório e abra o `index.html` no navegador:
-
-```bash
-git clone https://github.com/GuilhermeAugusto78/Portfolio.git
-cd Portfolio
-```
-
-Ou, para servir com um servidor estático local:
-
-```bash
-python3 -m http.server 8000
-# depois acesse http://localhost:8000
-```
+Basta abrir o arquivo `index.html` no navegador — não há dependências nem build.
 
 ## Outros projetos
 
-- [Checkout-Torra-Clara](https://github.com/GuilhermeAugusto78/Checkout-Torra-Clara) — página de checkout em HTML criada para e-commerce.
-- [Rubik-s-Cube-email-campanha](https://github.com/GuilhermeAugusto78/Rubik-s-Cube-email-campanha) — e-mail de campanha focado em recuperação de carrinhos abandonados.
-- [Sistema-simples](https://github.com/GuilhermeAugusto78/Sistema-simples) — sistema de pedidos para loja, com formulário e quadro de status.
-- [lista-de-filme](https://github.com/GuilhermeAugusto78/lista-de-filme) — lista de filmes em HTML, CSS e JavaScript, projeto de estudo de front-end.
+- [Checkout-Torra-Clara](https://github.com/GuilhermeAugusto78/Checkout-Torra-Clara) — página de checkout em HTML para e-commerce.
+- [Email-Recuperacao-Carrinho-Abandonado](https://github.com/GuilhermeAugusto78/Email-Recuperacao-Carrinho-Abandonado) — e-mail de campanha focado em recuperação de carrinhos abandonados.
 
 ## Autor
 
-**Guilherme Augusto** — desenvolvedor de e-commerce em formação, com experiência prática operando loja própria na Shopify e como seller em marketplace.
-
-- GitHub: [@GuilhermeAugusto78](https://github.com/GuilhermeAugusto78)
+Guilherme Augusto
