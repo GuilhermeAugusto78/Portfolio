@@ -35,6 +35,7 @@ Basta abrir o arquivo `index.html` no navegador — não há dependências nem b
 
 - [Checkout-Torra-Clara](https://github.com/GuilhermeAugusto78/Checkout-Torra-Clara) — página de checkout em HTML para e-commerce.
 - [Email-Recuperacao-Carrinho-Abandonado](https://github.com/GuilhermeAugusto78/Email-Recuperacao-Carrinho-Abandonado) — e-mail de campanha focado em recuperação de carrinhos abandonados.
+- [Pagina-Rastreador-de-Frete](https://github.com/GuilhermeAugusto78/Pagina-Rastreador-de-Frete) — página de rastreio de pedidos com detecção de transportadora, linha do tempo de status e backend Node.js com integração a APIs de rastreamento.
 
 ## Autor
 
