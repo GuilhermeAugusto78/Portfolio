@@ -1,3 +1,4 @@
+// @guilherme.augusto78
 (function(){
   "use strict";
   var screens = Array.prototype.slice.call(document.querySelectorAll("[data-screen]"));
@@ -125,6 +126,7 @@
     document.getElementById("sideSalesNote").textContent = "▲ primeiros pedidos do dia";
     document.getElementById("sideSalesNote").className = "up";
     document.getElementById("sideNotifTitle").textContent = "Novo pedido recebido 🎉";
+// @guilherme.augusto78
     document.getElementById("sideNotifText").textContent = "Pedido #1048 · R$ 89,90 · pago no Pix. É esse “plim” que o plano busca.";
     document.getElementById("sideOrderList").hidden = false;
   }
@@ -252,3 +254,4 @@
     document.getElementById("checkoutDone").hidden = false;
   });
 })();
+// @guilherme.augusto78

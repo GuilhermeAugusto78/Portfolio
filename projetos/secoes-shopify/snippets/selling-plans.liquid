@@ -1,3 +1,4 @@
+{%- comment -%} @guilherme.augusto78 {%- endcomment -%}
 {%- if product.selling_plan_groups.size > 0 -%}
   <product-subscriptions data-module="product/subscriptions">
     <input type="hidden" name="selling_plan" value="">
@@ -44,6 +45,7 @@
           {%- if selling_plan.id -%}
           {%- unless percentage_amount == false %}
             <div class="relative flex flex-wrap pl-6">
+{%- comment -%} @guilherme.augusto78 {%- endcomment -%}
               <input
                 type="radio"
                 name="purchase_option"
@@ -95,3 +97,4 @@
     {%- endfor -%}
   </product-subscriptions>
 {%- endif -%}
+{%- comment -%} @guilherme.augusto78 {%- endcomment -%}

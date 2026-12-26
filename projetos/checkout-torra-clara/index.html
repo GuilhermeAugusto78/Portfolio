@@ -1,54 +1,631 @@
-<!DOCTYPE html>
+<!-- @guilherme.augusto78 -->
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Checkout Torra Clara — Guilherme Augusto</title>
-  <meta name="theme-color" content="#07080C">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Checkout Torra Clara</title>
+<meta name="claude:search" content="Demonstração de checkout de e-commerce de uma loja fictícia de café, para portfólio. Três etapas com cupom, order bump, desconto no Pix, parcelamento e upsell pós-compra, além de notas de UX. Nenhuma cobrança é feita.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: etapas em acordeão à esquerda, resumo fixo à direita; no celular o resumo vira uma faixa recolhível no topo. */
+:root{
+  color-scheme:light;
+  --main-color:#29ae9e; --accent:#fb810f; --mint:#52d2a4;
+  --cta:#1f8f5c; --price:#0f8a6c; --bump:#f79f1a; --bump-bg:#fff5ee;
+  --badge:#1d8a55; --info:#0a68c4; --danger:#c62f2f;
+  --ink:#2f2f2f; --muted:#666; --line:#e1e1e1; --bg:#f4f6f8; --card:#fff;
+  --shadow:0 1px 4px 0 rgb(0 0 0 / 17%);
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.45 'Roboto',system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+.demo-ribbon{background:#2f2f2f;color:#fff;font-size:12.5px;padding-block:7px}
+.demo-ribbon .wrap{display:flex;gap:8px 16px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.demo-ribbon button{background:transparent;border:1px solid #fff;color:#fff;border-radius:25px;padding:4px 12px;font-size:12px}
+.demo-ribbon button[aria-pressed="true"]{background:#fff;color:#2f2f2f}
+
+header{background:var(--card);padding-block:14px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-weight:900;font-size:22px;letter-spacing:-.02em}
+.logo span{color:var(--accent)}
+.secure{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:13px}
+
+.holder-countdown{background:var(--card);text-align:center;padding:9px 0 0;font-size:15px;box-shadow:var(--shadow)}
+.holder-countdown b{font-variant-numeric:tabular-nums}
+.holder-countdown::after{content:"";display:block;height:5px;margin-top:9px;background:linear-gradient(to right,#29ae9e 0,#52d2a4 5%,#fb810f 50%,#52d2a4 84%,#29ae9e 119%)}
+
+.stepper{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;margin:20px 0 16px;padding:0}
+.checkout-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);text-align:center}
+.checkout-step .connect{position:absolute;top:19px;right:50%;width:100%;height:4px;background:var(--line)}
+.checkout-step:first-child .connect{display:none}
+.checkout-step .holder-icon{position:relative;z-index:1;width:42px;height:42px;border-radius:20%;background:var(--card);border:2px solid var(--line);display:grid;place-items:center}
+.checkout-step.enabled{color:var(--ink);font-weight:500}
+.checkout-step.enabled .connect,.checkout-step.enabled .holder-icon{background:linear-gradient(0deg,#29ae9e 0%,#fb810f 100%);color:#fff;border-color:#fff}
+.checkout-step svg{width:21px;height:21px}
+
+.holder-cols-checkout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start;padding-bottom:40px}
+.col{min-width:0;display:flex;flex-direction:column;gap:14px}
+.box-checkout{background:var(--card);border-radius:6px;box-shadow:var(--shadow);padding:18px 14px}
+.box-title{display:flex;gap:10px;align-items:center}
+.holder-number{flex:none;width:28px;height:28px;border-radius:20%;background:linear-gradient(0deg,#000 0%,#454646 100%);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.box-title h2{font-size:17px;flex:1}
+.box-checkout:not(.active) .box-title h2{color:var(--muted)}
+.box-checkout.done .holder-number{background:var(--badge)}
+.link{background:none;border:0;padding:4px 0;color:var(--info);text-decoration:underline;font-size:13px}
+.desc{font-size:13.5px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+.box-body{margin-top:14px}
+
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.field{grid-column:span 6;display:flex;flex-direction:column;gap:4px;min-width:0}
+.uf{grid-column:span 1}.s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}
+.field label{font-size:13px;font-weight:500}
+.field label small{font-weight:400;color:var(--muted)}
+.field input,.field select,.coupon input{width:100%;min-width:0;height:44px;border:1px solid #c8c8c8;border-radius:6px;padding:0 12px;background:#fff;font-size:16px}
+.field input[aria-invalid="true"]{border-color:var(--danger);background:#fff7f7}
+.err{font-size:12.5px;color:var(--danger)}
+.hint{font-size:12px;color:var(--muted)}
+
+.btn{display:block;width:100%;border:0;border-radius:6px;padding:15px 16px;font-weight:700;font-size:16px;background:var(--cta);color:#fff;margin-top:16px}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn-ghost{background:none;color:var(--muted);text-decoration:underline;font-weight:400;font-size:14px;margin-top:6px}
+
+.option{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:12px;cursor:pointer;min-width:0}
+.option:has(input:checked){border-color:var(--main-color);box-shadow:0 0 0 1px var(--main-color);background:#f3fbf9}
+.option input{accent-color:var(--main-color);flex:none}
+.option .grow{flex:1;min-width:0}
+.option small{display:block;color:var(--muted);font-size:12.5px}
+.stack{display:flex;flex-direction:column;gap:10px}
+
+.payments .payment>label{flex-wrap:wrap}
+.badge{background:var(--badge);color:#fff;border-radius:3px;padding:4px 5px;font-size:9.5px;font-weight:700;letter-spacing:.03em}
+.pay-panel{padding:12px 2px 2px}
+.pix-desc{border:1px solid var(--info);color:var(--info);border-radius:5px;padding:10px;font-size:13px}
+
+.card-preview{max-width:300px;width:100%;aspect-ratio:1.586;margin:0 auto 14px;border-radius:14px;padding:18px;color:#fff;background:linear-gradient(135deg,#2f2f2f,#1d6f66 60%,#29ae9e);box-shadow:0 6px 16px rgb(0 0 0 / 22%);display:flex;flex-direction:column;justify-content:space-between;font-variant-numeric:tabular-nums}
+.card-preview .chip{width:42px;height:30px;border-radius:5px;background:#d9c38a}
+.card-preview .num{font-size:19px;letter-spacing:.08em;white-space:nowrap}
+.card-preview .row{display:flex;justify-content:space-between;gap:8px;font-size:12px;text-transform:uppercase}
+.card-preview .row span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.card-preview .front,.card-preview .verso{display:contents}
+.card-preview.back .front{display:none}
+.card-preview:not(.back) .verso{display:none}
+.card-preview .stripe{height:36px;background:#111;margin:0 -18px}
+.card-preview .cvv{background:#fff;color:#000;align-self:flex-end;padding:5px 14px;border-radius:4px;min-width:64px;text-align:center}
+
+/* ORDER BUMP */
+.orderbump{background:var(--bump-bg);border:2px dashed var(--main-color);border-radius:15px;padding:14px;margin-top:16px}
+.orderbumps_offer-title{font-weight:700;color:#17756a;margin-bottom:10px}
+.orderbump .item{margin:0}
+.orderbump_price{color:var(--price);font-weight:700;font-size:18px}
+.orderbump_button{display:flex;gap:10px;align-items:center;justify-content:center;background:var(--bump);color:#2b1a00;border-radius:8px;padding:12px;font-weight:700;margin-top:12px;cursor:pointer;text-align:center}
+.orderbump_button input{width:19px;height:19px;accent-color:#2f2f2f;flex:none}
+
+.item{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.thumb{flex:none;width:62px;height:62px;border-radius:8px;background:#fff;border:1px solid var(--line);display:grid;place-items:center}
+.thumb svg{width:44px;height:44px}
+.item .grow{flex:1;min-width:0}
+.item b{font-weight:500}
+.item small{display:block;color:var(--muted);font-size:12.5px}
+s{color:var(--muted)}
+
+.box-resume summary{list-style:none;display:flex;justify-content:space-between;gap:8px;font-weight:700;cursor:default}
+.box-resume summary::-webkit-details-marker{display:none}
+.box-resume summary .peek{display:none}
+.lines{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px;font-variant-numeric:tabular-nums}
+.line{display:flex;justify-content:space-between;gap:12px}
+.line.off{color:var(--price)}
+.detail.total{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-top:1px solid var(--line);margin-top:10px;padding-top:10px;font-weight:700}
+.detail.total .value{font-size:22px;text-align:right;font-variant-numeric:tabular-nums}
+.detail.total .value small{display:block;font-size:12px;font-weight:400;color:#4b4b4b}
+.freebar{margin:4px 0 12px;font-size:12.5px}
+.freebar div{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:4px}
+.freebar i{display:block;height:100%;background:var(--main-color);transition:width .3s}
+.coupon{border-top:1px solid var(--line);margin:8px 0;padding-top:8px}
+.coupon .row{display:flex;gap:8px;margin-top:4px}
+.coupon input{text-transform:uppercase}
+.btn-purple{flex:none;border:0;border-radius:25px;background:#565656;color:#fff;padding:0 18px;font-weight:500}
+.coupon .ok{color:var(--price);font-size:13px;margin-top:6px}
+.coupon .err{margin-top:6px}
+
+.note{display:none;background:#fff9d8;border:1px solid #e2cd62;border-radius:6px;padding:10px 12px;font-size:12.5px;line-height:1.5;margin-top:12px}
+.show-notes .note{display:block}
+
+.screen{max-width:520px;margin:24px auto 48px;text-align:center}
+.screen .box-checkout{padding:26px 18px}
+.screen .item{text-align:left;margin-top:16px}
+.qr{width:190px;height:190px;margin:16px auto 4px;display:block}
+.code{width:100%;margin-top:12px;border:1px dashed #aaa;border-radius:6px;padding:10px;font:12.5px/1.4 ui-monospace,monospace;overflow-wrap:anywhere;user-select:all;background:#fafafa}
+.btn-copy-paste{background:#1f7a4d}
+.big{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}
+.check{width:60px;height:60px;border-radius:50%;background:var(--badge);color:#fff;display:grid;place-items:center;font-size:32px;margin:0 auto 12px}
+footer{border-top:1px solid var(--line);padding-block:18px 68px;font-size:12.5px;color:var(--muted);text-align:center}
+
+@media (max-width:820px){
+  .holder-cols-checkout{grid-template-columns:minmax(0,1fr)}
+  .col-resume{order:-1}
+  .box-resume summary{cursor:pointer}
+  .box-resume summary .peek{display:inline;font-variant-numeric:tabular-nums}
+}
+@media (max-width:460px){.s2,.s3,.s4{grid-column:span 6}.grid .half{grid-column:span 3}.grid .uf{grid-column:span 2}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
-  <div class="bg-grid" aria-hidden="true"></div>
-  <div class="bg-noise" aria-hidden="true"></div>
 
-  <main class="section" style="min-height: 100svh; display: flex; align-items: center; padding-block: 56px;">
-    <div class="container" style="max-width: 780px;">
-      <article class="glass" style="padding: clamp(24px, 5vw, 44px);">
-        <p class="section-label" id="p-eyebrow">Checkout E-commerce · Em preparação</p>
-        <h1 class="section-title" id="p-title" style="margin-bottom: 12px;">Checkout Torra Clara</h1>
-        <p class="hero-bio" id="p-desc" style="margin-bottom: 24px;">
-          Esta página já está reservada para hospedar a demonstração interativa deste projeto. Em breve você poderá testar o programa completo diretamente por aqui.
-        </p>
-      <div style="margin: 24px 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #0A0C12;">
-        <img src="../../assets/projects/checkout-torra-clara.webp" alt="Checkout Torra Clara" width="1200" height="800" style="width: 100%; height: auto; display: block;">
-      </div>
-        <div class="hero-cta">
-          <a class="btn-arrow btn-arrow--sm" href="../../index.html#projetos">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12h-15m0 0l6.75 6.75M4.5 12l6.75-6.75"></path>
-            </svg>
-            <span class="btn-arrow-text" id="p-back">Voltar ao portfólio</span>
-          </a>
+<div class="demo-ribbon"><div class="wrap">
+  <span>Projeto de portfólio. Loja fictícia, nenhuma cobrança é feita. Não use dados reais.</span>
+  <span><button type="button" id="fill">Preencher dados de teste</button> <button type="button" id="toggleNotes" aria-pressed="false">Ver decisões de UX</button></span>
+</div></div>
+
+<header><div class="wrap">
+  <div class="logo">Torra<span>Clara</span></div>
+  <div class="secure"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Checkout simulado</div>
+</div></header>
+<div class="holder-countdown" id="countbar">Seu carrinho está reservado por <b id="reserve">15:00</b></div>
+
+<main class="wrap">
+<div id="checkout">
+  <ol class="stepper" id="stepper">
+    <li class="checkout-step enabled"><span class="connect"></span><span class="holder-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg></span>Informações</li>
+    <li class="checkout-step"><span class="connect"></span><span class="holder-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h12v10H2zM14 10h4l4 3v3h-8"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span>Entrega</li>
+    <li class="checkout-step"><span class="connect"></span><span class="holder-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span>Pagamento</li>
+  </ol>
+
+  <div class="holder-cols-checkout">
+    <div class="col">
+      <form class="box-checkout active" id="step1" novalidate>
+        <div class="box-title"><span class="holder-number">1</span><h2>Informações pessoais</h2><button type="button" class="link" data-edit="1" hidden>Alterar</button></div>
+        <p class="desc" id="sum1" hidden></p>
+        <div class="box-body">
+          <div class="grid">
+            <div class="field"><label for="email">E-mail <small>(obrigatório)</small></label><input id="email" type="email" autocomplete="email" inputmode="email"></div>
+            <div class="field"><label for="nome">Nome completo <small>(obrigatório)</small></label><input id="nome" autocomplete="name"></div>
+            <div class="field s3"><label for="cpf">CPF <small>(obrigatório)</small></label><input id="cpf" inputmode="numeric" placeholder="000.000.000-00"><span class="hint">Usado na nota fiscal.</span></div>
+            <div class="field s3"><label for="tel">Celular <small>(obrigatório)</small></label><input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(11) 90000-0000"><span class="hint">Só para avisos sobre a entrega.</span></div>
+          </div>
+          <button class="btn">Ir para a entrega</button>
+          <div class="note"><b>Compra sem cadastro.</b> Criar conta só é oferecido depois do pedido. Todo campo diz se é obrigatório, o telefone explica por que é pedido e o erro aparece ao lado do campo.</div>
         </div>
-      </article>
-    </div>
-  </main>
+      </form>
 
-  <script>
-    try {
-      if (localStorage.getItem('lang') === 'en') {
-        document.documentElement.lang = 'en';
-        document.title = "Torra Clara Checkout — Guilherme Augusto";
-        document.getElementById('p-eyebrow').textContent = "E-commerce Checkout · Coming soon";
-        document.getElementById('p-title').textContent = "Torra Clara Checkout";
-        document.getElementById('p-desc').textContent = 'This page is reserved to host the interactive demo for this project. The full application will be published here soon.';
-        document.getElementById('p-back').textContent = 'Back to portfolio';
-      }
-    } catch {}
-  </script>
+      <form class="box-checkout" id="step2" novalidate>
+        <div class="box-title"><span class="holder-number">2</span><h2>Entrega</h2><button type="button" class="link" data-edit="2" hidden>Alterar</button></div>
+        <p class="desc" id="sum2" hidden></p>
+        <div class="box-body" hidden>
+          <div class="grid">
+            <div class="field s3"><label for="cep">CEP <small>(obrigatório)</small></label><input id="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"><span class="hint" id="cepmsg" aria-live="polite">O endereço é preenchido pelo CEP.</span></div>
+          </div>
+          <div id="address" hidden>
+            <div class="grid" style="margin-top:12px">
+              <div class="field s4"><label for="rua">Rua <small>(obrigatório)</small></label><input id="rua" autocomplete="address-line1"></div>
+              <div class="field s2"><label for="num">Número <small>(obrigatório)</small></label><input id="num"></div>
+              <div class="field s3"><label for="bairro">Bairro <small>(obrigatório)</small></label><input id="bairro"></div>
+              <div class="field s2"><label for="cidade">Cidade <small>(obrigatório)</small></label><input id="cidade" autocomplete="address-level2"></div>
+              <div class="field uf"><label for="uf">UF</label><input id="uf" maxlength="2" autocomplete="address-level1"></div>
+              <div class="field" id="compBox" hidden><label for="comp">Complemento <small>(opcional)</small></label><input id="comp" autocomplete="address-line2"></div>
+            </div>
+            <button type="button" class="link" id="addComp">Adicionar complemento (opcional)</button>
+            <div class="stack" id="ships" style="margin-top:12px"></div>
+            <button class="btn">Ir para o pagamento</button>
+          </div>
+          <div class="note"><b>Menos digitação.</b> O CEP preenche o endereço, o complemento fica recolhido e a entrega mostra uma data prevista em vez de só o nome do serviço.</div>
+        </div>
+      </form>
+
+      <form class="box-checkout" id="step3" novalidate>
+        <div class="box-title"><span class="holder-number">3</span><h2>Pagamento</h2></div>
+        <div class="box-body" hidden>
+          <div class="payments stack">
+            <div class="payment"><label class="option" for="payment-pix"><input type="radio" name="pay" id="payment-pix" value="pix" checked><span class="grow"><b>Pix com 5% de desconto</b><small id="pixPrice"></small></span><span class="badge">APROVAÇÃO IMEDIATA</span></label></div>
+            <div class="pay-panel" id="pixPanel"><p class="pix-desc">O código Pix vale por 30 minutos depois de gerado. Pague dentro do prazo para garantir os produtos.</p></div>
+            <div class="payment"><label class="option" for="payment-credit-card"><input type="radio" name="pay" id="payment-credit-card" value="card"><span class="grow"><b>Cartão de crédito</b><small>Em até 12x</small></span></label></div>
+            <div class="pay-panel" id="cardPanel" hidden>
+              <div class="card-preview" id="preview" aria-hidden="true">
+                <div class="front"><div class="chip"></div><div class="num" id="pvNum">•••• •••• •••• ••••</div><div class="row"><span id="pvName">Nome no cartão</span><span id="pvVal">MM/AA</span></div></div>
+                <div class="verso"><div class="stripe"></div><div class="cvv" id="pvCvv">•••</div><div class="row"><span>Código de segurança</span></div></div>
+              </div>
+              <div class="grid">
+                <div class="field"><label for="cc">Número do cartão <small>(obrigatório)</small></label><input id="cc" inputmode="numeric" placeholder="4111 1111 1111 1111"><span class="hint">Só os cartões de teste 4111 1111 1111 1111 ou 5555 5555 5555 4444 são aceitos.</span></div>
+                <div class="field"><label for="ccname">Nome como está no cartão <small>(obrigatório)</small></label><input id="ccname"></div>
+                <div class="field s3 half"><label for="val">Validade <small>(MM/AA)</small></label><input id="val" inputmode="numeric" placeholder="MM/AA"></div>
+                <div class="field s3 half"><label for="cvv">CVV</label><input id="cvv" inputmode="numeric" maxlength="3" placeholder="123"></div>
+                <div class="field"><label for="parc">Parcelas</label><select id="parc"></select></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="orderbump">
+            <p class="orderbumps_offer-title">Leve junto e aproveite o mesmo envio</p>
+            <div class="item"><span class="thumb" data-art="bag"></span><span class="grow"><b>Café especial moído 250 g</b><small>Moagem grossa, própria para prensa francesa</small><s>R$ 44,90</s> <span class="orderbump_price">R$ 29,90</span></span></div>
+            <label class="orderbump_button" for="bump"><input type="checkbox" id="bump"><span id="bumpText">Adicionar ao meu pedido</span></label>
+          </div>
+          <div class="note"><b>Order bump.</b> Uma única oferta, barata, ligada ao produto principal e aceita com um clique, sem sair da página. Aqui ela também completa o valor do frete grátis.<br><br><b>Pix.</b> O desconto aparece antes da escolha, já calculado em reais.</div>
+
+          <button class="btn" id="finish">Finalizar compra</button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="col col-resume">
+      <details class="box-checkout box-resume" id="resume" open>
+        <summary><span>Resumo do pedido</span><span class="peek" id="peek"></span></summary>
+        <div class="box-body">
+          <div id="items"></div>
+          <div class="freebar" id="freebar"></div>
+          <div class="lines" id="lines"></div>
+          <div class="coupon">
+            <button type="button" class="link" id="openCoupon" aria-expanded="false">Tem um cupom de desconto?</button>
+            <form id="couponForm" hidden novalidate>
+              <label for="code" class="hint">Cupons de teste: BEMVINDO10, CAFE20, FRETEGRATIS</label>
+              <div class="row"><input id="code" autocomplete="off"><button class="btn-text btn-purple">Aplicar</button></div>
+            </form>
+            <div id="couponMsg" aria-live="polite"></div>
+          </div>
+          <div class="detail total"><span id="totalLabel">Total</span><span class="value" id="total"></span></div>
+          <div class="note"><b>Cupom recolhido.</b> Quem tem um código encontra o link. Quem não tem não vê um campo vazio que convida a sair para procurar cupom.</div>
+        </div>
+      </details>
+    </aside>
+  </div>
+</div>
+
+<div id="after" class="screen" hidden aria-live="polite"></div>
+</main>
+<footer><div class="wrap">Torra Clara é uma marca fictícia criada para demonstrar um checkout. Nenhum pagamento é processado e nada é salvo.</div></footer>
+
+<a href="../../index.html#projetos" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:999;padding:8px 16px;border-radius:999px;background:#07080C;color:#E8EAF2;border:1px solid rgba(54,84,255,0.7);font:600 13px/1.2 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.35);text-decoration:none;white-space:nowrap;">&#8592; Voltar ao portf&#243;lio</a>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const brl = c => (c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const digits = v => v.replace(/\D/g,'');
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const ART = {
+  press:'<svg viewBox="0 0 48 48" fill="none" stroke="#2f2f2f" stroke-width="2.2"><rect x="12" y="14" width="20" height="28" rx="3"/><rect x="14" y="26" width="16" height="14" fill="#8a5a3b" stroke="none"/><path d="M32 20h5a3 3 0 013 3v8a3 3 0 01-3 3h-5M11 14h22M22 14V5M17 5h10M14 25h16"/></svg>',
+  bag:'<svg viewBox="0 0 48 48" fill="none" stroke="#2f2f2f" stroke-width="2.2"><path d="M13 10h22l3 32H10z" fill="#fb810f" fill-opacity=".85"/><path d="M13 10l2-5h18l2 5"/><ellipse cx="24" cy="27" rx="6" ry="8" fill="#5b3520"/><path d="M26 20c-5 4 1 9-4 14" stroke="#fff"/></svg>',
+  mill:'<svg viewBox="0 0 48 48" fill="none" stroke="#2f2f2f" stroke-width="2.2"><rect x="15" y="17" width="18" height="26" rx="3" fill="#29ae9e" fill-opacity=".8"/><path d="M18 17l2-6h8l2 6M24 11V6h13"/><circle cx="39" cy="6" r="3"/><path d="M15 30h18"/></svg>'
+};
+document.querySelectorAll('[data-art]').forEach(e => e.innerHTML = ART[e.dataset.art]);
+
+/* ---------- Regras de preço (tudo em centavos) ---------- */
+const PRODUCT = {name:'Kit Prensa Francesa 600 ml', sub:'Vidro e inox, 1 unidade', art:'press', price:14990, was:18990};
+const BUMP = {name:'Café especial moído 250 g', sub:'Moagem para prensa', art:'bag', price:2990};
+const UPSELL = {name:'Moedor manual de café', sub:'Mós de cerâmica, regulagem de moagem', art:'mill', price:8990, was:13990};
+const FREE_FROM = 17500, PIX_OFF = 0.05, INTEREST = 0.0199;
+const SHIPS = {pac:{name:'Econômica', price:1890, days:[5,8]}, sedex:{name:'Expressa', price:2990, days:[2,3]}};
+const COUPONS = {
+  BEMVINDO10:{label:'10% nos produtos', off:s => Math.round(s*0.10)},
+  CAFE20:{label:'R$ 20 nos produtos', off:() => 2000},
+  FRETEGRATIS:{label:'entrega econômica grátis', off:() => 0, freeShip:true}
+};
+const state = {step:1, bump:false, coupon:null, ship:'pac', hasCep:false, method:'pix'};
+
+// @guilherme.augusto78
+function calc(method = state.method){
+  const items = state.bump ? [PRODUCT,BUMP] : [PRODUCT];
+  const sub = items.reduce((a,i) => a+i.price, 0);
+  const c = state.coupon && COUPONS[state.coupon];
+  const couponOff = c ? c.off(sub) : 0;
+  let ship = null;
+  if(state.hasCep){
+    ship = SHIPS[state.ship].price;
+    if(state.ship==='pac' && (sub>=FREE_FROM || (c && c.freeShip))) ship = 0;
+  }
+  const pixOff = method==='pix' ? Math.round((sub-couponOff)*PIX_OFF) : 0;
+  return {items, sub, couponOff, ship, pixOff, total:sub-couponOff-pixOff+(ship||0)};
+}
+function installment(total,n){
+  const value = n<=6 ? Math.round(total/n) : Math.round(total*INTEREST/(1-Math.pow(1+INTEREST,-n)));
+  return {n, value, total: n<=6 ? total : value*n};
+}
+function arrival([a,b]){
+  const add = n => { const d = new Date(); while(n){ d.setDate(d.getDate()+1); if(d.getDay()%6) n--; } return d; };
+  const f = d => d.toLocaleDateString('pt-BR',{day:'numeric',month:'short'});
+  return `chega entre ${f(add(a))} e ${f(add(b))}`;
+}
+const itemHTML = (i, price=i.price) => `<div class="item"><span class="thumb">${ART[i.art]}</span><span class="grow"><b>${i.name}</b><small>${i.sub}</small></span><span>${brl(price)}</span></div>`;
+
+/* ---------- Renderização ---------- */
+function render(){
+  const paying = state.step===3;
+  const t = calc(paying ? state.method : 'card'), pix = calc('pix'), card = calc('card');
+  $('items').innerHTML = t.items.map(i => itemHTML(i)).join('');
+  const c = state.coupon && COUPONS[state.coupon];
+  const left = FREE_FROM - t.sub;
+  $('freebar').innerHTML = (left>0 && !(c && c.freeShip) ? `Faltam <b>${brl(left)}</b> para a entrega econômica grátis` : '<b>Você ganhou a entrega econômica grátis</b>') +
+    `<div><i style="width:${c && c.freeShip ? 100 : Math.min(100,t.sub/FREE_FROM*100)}%"></i></div>`;
+  const row = (a,b,cls='') => `<div class="line ${cls}"><span>${a}</span><span>${b}</span></div>`;
+  $('lines').innerHTML = row('Produtos',brl(t.sub))
+    + (t.couponOff ? row('Cupom '+state.coupon, '- '+brl(t.couponOff),'off') : '')
+    + row('Entrega', t.ship===null ? 'informe o CEP' : t.ship ? brl(t.ship) : 'Grátis', t.ship===0?'off':'')
+    + (t.pixOff ? row('Desconto Pix (5%)','- '+brl(t.pixOff),'off') : '');
+  const note = paying && state.method==='pix' ? `você economiza ${brl(t.pixOff)} no Pix`
+    : paying ? `em até 12x no cartão` : `ou ${brl(pix.total)} no Pix`;
+  $('totalLabel').textContent = state.hasCep ? 'Total' : 'Total sem entrega';
+  $('total').innerHTML = `${brl(t.total)}<small>${note}</small>`;
+  $('peek').textContent = `${brl(t.total)} ▾`;
+  $('couponMsg').innerHTML = c ? `<p class="ok">Cupom ${state.coupon} aplicado: ${c.label}. <button type="button" class="link" id="removeCoupon">Remover</button></p>` : $('couponMsg').dataset.error ? `<p class="err">${$('couponMsg').dataset.error}</p>` : '';
+
+  $('pixPrice').textContent = `${brl(pix.total)} (economia de ${brl(pix.pixOff)})`;
+  const sel = $('parc').value || '1';
+  $('parc').innerHTML = Array.from({length:12},(_,k) => {
+    const p = installment(card.total,k+1);
+    return `<option value="${p.n}">${p.n}x de ${brl(p.value)}${p.n<=6?' sem juros':` (total ${brl(p.total)})`}</option>`;
+  }).join('');
+  $('parc').value = sel;
+  $('pixPanel').hidden = state.method!=='pix';
+  $('cardPanel').hidden = state.method!=='card';
+  $('finish').textContent = state.method==='pix' ? `Gerar Pix de ${brl(pix.total)}` : `Pagar ${brl(installment(card.total,+sel).total)}`;
+  $('bumpText').textContent = state.bump ? 'Adicionado ao pedido' : 'Adicionar ao meu pedido';
+
+  const chosen = state.ship;
+  $('ships').innerHTML = Object.entries(SHIPS).map(([k,s]) => {
+    const free = k==='pac' && (t.sub>=FREE_FROM || (c && c.freeShip));
+    return `<label class="option"><input type="radio" name="ship" value="${k}" ${k===chosen?'checked':''}><span class="grow"><b>${s.name}</b><small>${arrival(s.days)}</small></span><b>${free?'Grátis':brl(s.price)}</b></label>`;
+  }).join('');
+}
+
+/* ---------- Validação e máscaras ---------- */
+function validCPF(v){
+  const d = digits(v);
+  if(d.length!==11 || /^(\d)\1+$/.test(d)) return false;
+  return [9,10].every(n => {
+    let s = 0; for(let i=0;i<n;i++) s += d[i]*(n+1-i);
+    return (s*10)%11%10 === +d[n];
+  });
+}
+function validExpiry(v){
+  const m = v.match(/^(\d\d)\/(\d\d)$/);
+  if(!m || +m[1]<1 || +m[1]>12) return false;
+  return new Date(2000+ +m[2], +m[1], 1) > new Date();
+}
+const RULES = {
+  email:[v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Digite um e-mail como nome@exemplo.com'],
+  nome:[v => v.trim().split(/\s+/).length>1, 'Digite nome e sobrenome'],
+  cpf:[validCPF, 'CPF inválido. Confira os 11 números'],
+  tel:[v => digits(v).length===11, 'Digite o DDD e os 9 números do celular'],
+  cep:[v => digits(v).length===8, 'O CEP tem 8 números'],
+  rua:[v => v.trim(), 'Informe a rua'],
+  num:[v => v.trim(), 'Informe o número (ou S/N)'],
+  bairro:[v => v.trim(), 'Informe o bairro'],
+  cidade:[v => v.trim(), 'Informe a cidade'],
+  cc:[v => ['4111111111111111','5555555555554444'].includes(digits(v)), 'Use um dos cartões de teste indicados abaixo'],
+  ccname:[v => v.trim().length>2, 'Digite o nome impresso no cartão'],
+  val:[validExpiry, 'Validade no formato MM/AA e no futuro'],
+  cvv:[v => digits(v).length===3, 'São 3 números']
+};
+function check(id){
+  const el = $(id), ok = !!RULES[id][0](el.value);
+  let msg = $(id+'-err');
+  if(!msg){ msg = document.createElement('span'); msg.className='err'; msg.id=id+'-err'; el.after(msg); el.setAttribute('aria-describedby',msg.id); }
+  msg.textContent = ok ? '' : RULES[id][1];
+  msg.hidden = ok;
+  el.setAttribute('aria-invalid', !ok);
+  return ok;
+}
+function checkAll(ids){
+  const bad = ids.filter(id => !check(id));
+  if(bad.length) $(bad[0]).focus();
+  return !bad.length;
+}
+const MASKS = {
+  cpf:v => digits(v).slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'),
+  tel:v => digits(v).slice(0,11).replace(/^(\d{2})(\d)/,'($1) $2').replace(/(\d{5})(\d)/,'$1-$2'),
+  cep:v => digits(v).slice(0,8).replace(/(\d{5})(\d)/,'$1-$2'),
+  cc:v => digits(v).slice(0,16).replace(/(\d{4})(?=\d)/g,'$1 '),
+  val:v => digits(v).slice(0,4).replace(/(\d{2})(\d)/,'$1/$2'),
+  cvv:v => digits(v).slice(0,3)
+};
+function preview(){
+  $('pvNum').textContent = $('cc').value || '•••• •••• •••• ••••';
+  $('pvName').textContent = $('ccname').value || 'Nome no cartão';
+  $('pvVal').textContent = $('val').value || 'MM/AA';
+  $('pvCvv').textContent = $('cvv').value || '•••';
+}
+document.addEventListener('input', e => {
+  const id = e.target.id;
+  if(MASKS[id]) e.target.value = MASKS[id](e.target.value);
+  if(e.target.getAttribute('aria-invalid')==='true') check(id);
+  if(id==='cep'){
+    state.hasCep = false; $('address').hidden = true; render();
+    if(digits(e.target.value).length===8) lookupCep(digits(e.target.value));
+  }
+  preview();
+});
+document.addEventListener('focusout', e => { if(RULES[e.target.id] && e.target.value) check(e.target.id); });
+$('cvv').addEventListener('focus', () => $('preview').classList.add('back'));
+$('cvv').addEventListener('blur', () => $('preview').classList.remove('back'));
+
+/* ---------- CEP (ViaCEP com alternativa de exemplo) ---------- */
+let cepRun = 0;
+async function lookupCep(cep){
+  const run = ++cepRun;
+  $('cepmsg').textContent = 'Buscando endereço...';
+  let data, fallback = false;
+  try{
+    const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 2500);
+    data = await (await fetch(`https://viacep.com.br/ws/${cep}/json/`,{signal:ctrl.signal})).json();
+  }catch(_){
+    fallback = true;
+    data = {logradouro:'Rua das Amostras', bairro:'Centro', localidade:'São Paulo', uf:'SP'};
+  }
+  if(run!==cepRun || digits($('cep').value)!==cep) return;
+  if(data.erro){ $('cepmsg').textContent = 'CEP não encontrado. Confira os números.'; return; }
+  $('rua').value = data.logradouro; $('bairro').value = data.bairro; $('cidade').value = data.localidade; $('uf').value = data.uf;
+  $('cepmsg').textContent = fallback ? 'Consulta indisponível. Preenchemos um endereço de exemplo.' : 'Endereço encontrado. Confira e informe o número.';
+  state.hasCep = true; $('address').hidden = false; render();
+}
+
+/* ---------- Etapas ---------- */
+function goTo(n){
+  state.step = n;
+  [1,2,3].forEach(i => {
+    const box = $('step'+i);
+    box.classList.toggle('active', i===n);
+    box.classList.toggle('done', i<n);
+    box.querySelector('.box-body').hidden = i!==n;
+    const edit = box.querySelector('[data-edit]'); if(edit) edit.hidden = i>=n;
+    const sum = $('sum'+i); if(sum) sum.hidden = i>=n;
+    $('stepper').children[i-1].classList.toggle('enabled', i<=n);
+  });
+  render();
+}
+document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => goTo(+b.dataset.edit));
+$('step1').onsubmit = e => {
+  e.preventDefault();
+  if(!checkAll(['email','nome','cpf','tel'])) return;
+  $('sum1').textContent = `${$('nome').value} · ${$('email').value}`;
+  goTo(2); $('cep').focus();
+};
+$('step2').onsubmit = e => {
+  e.preventDefault();
+  if(!state.hasCep){ checkAll(['cep']); return; }
+  if(!checkAll(['rua','num','bairro','cidade'])) return;
+  $('sum2').textContent = `${$('rua').value}, ${$('num').value}, ${$('cidade').value}/${$('uf').value} · ${SHIPS[state.ship].name}, ${arrival(SHIPS[state.ship].days)}`;
+  goTo(3); $('payment-pix').focus({preventScroll:true});
+};
+$('addComp').onclick = () => { $('compBox').hidden = false; $('addComp').hidden = true; $('comp').focus(); };
+document.addEventListener('change', e => {
+  if(e.target.name==='ship') state.ship = e.target.value;
+  else if(e.target.name==='pay') state.method = e.target.value;
+  else if(e.target.id==='bump') state.bump = e.target.checked;
+  else if(e.target.id!=='parc') return;
+  render();
+});
+
+/* ---------- Cupom ---------- */
+$('openCoupon').onclick = () => {
+  const open = $('couponForm').hidden;
+  $('couponForm').hidden = !open; $('openCoupon').setAttribute('aria-expanded', open);
+  if(open) $('code').focus();
+};
+$('couponForm').onsubmit = e => {
+  e.preventDefault();
+  const code = $('code').value.trim().toUpperCase();
+  if(Object.hasOwn(COUPONS,code)){ state.coupon = code; delete $('couponMsg').dataset.error; $('couponForm').hidden = true; $('openCoupon').hidden = true; }
+  else $('couponMsg').dataset.error = code ? 'Esse cupom não existe. Confira o código.' : 'Digite o código do cupom.';
+  render();
+};
+document.addEventListener('click', e => {
+  if(e.target.id==='removeCoupon'){ state.coupon = null; $('code').value=''; $('openCoupon').hidden = false; $('openCoupon').setAttribute('aria-expanded',false); render(); }
+});
+
+/* ---------- Pós-compra: Pix, upsell, confirmação ---------- */
+let order, pixTimer;
+const clock = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+function screen(html){
+  clearInterval(pixTimer);
+  $('checkout').hidden = true; $('countbar').hidden = true;
+  $('after').hidden = false; $('after').innerHTML = `<div class="box-checkout">${html}</div>`;
+  window.scrollTo(0,0);
+}
+function qrSVG(){
+  let seed = 7, r = '';
+  const rnd = () => (seed = (seed*48271) % 2147483647);
+  for(let y=0;y<25;y++) for(let x=0;x<25;x++){
+    const corner = (x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16);
+    if(!corner && rnd()%2) r += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+  }
+  [[0,0],[18,0],[0,18]].forEach(([x,y]) => r += `<path d="M${x} ${y}h7v7h-7zM${x+1} ${y+1}v5h5v-5zM${x+2} ${y+2}h3v3h-3z" fill-rule="evenodd"/>`);
+  return `<svg class="qr" viewBox="-1 -1 27 27" role="img" aria-label="QR Code ilustrativo, não é pagável" fill="#111">${r}</svg>`;
+}
+function pixScreen(amount, title, onPaid, onSkip){
+  screen(`<h1>${title}</h1><p class="big">${brl(amount)}</p><p>Expira em <b id="pixClock">30:00</b></p>
+    ${qrSVG()}<p class="hint">QR Code ilustrativo</p>
+    <div class="code" id="pixCode">DEMO-PIX-SEM-VALOR-TORRACLARA-${order.id}-${amount}</div>
+    <button class="btn btn-copy-paste" id="copy">Copiar código Pix</button>
+    <p class="desc">Abra o app do banco, escolha Pix copia e cola e confirme. Nesta demonstração o beneficiário é a loja fictícia Torra Clara.</p>
+    <button class="btn" id="paid">Simular pagamento aprovado</button>
+    ${onSkip ? '<button class="btn btn-ghost" id="skip">Ficar só com o pedido original</button>' : ''}
+    <div class="note"><b>Pix na mesma tela.</b> QR Code, copia e cola, prazo e valor juntos, sem redirecionar. Em uma loja real, a aprovação chegaria por webhook do provedor de pagamento.</div>`);
+  const end = Date.now() + 30*60*1000;
+  pixTimer = setInterval(() => {
+    const s = Math.max(0, Math.round((end-Date.now())/1000));
+    $('pixClock').textContent = clock(s);
+    if(!s){ clearInterval(pixTimer); $('paid').disabled = true; $('copy').disabled = true; $('pixClock').textContent = '00:00 (código expirado, reinicie a demonstração)'; }
+  }, 1000);
+  $('copy').onclick = () => {
+    const select = () => { getSelection().selectAllChildren($('pixCode')); $('copy').textContent = 'Código selecionado, copie manualmente'; };
+    if(!navigator.clipboard) return select();
+    navigator.clipboard.writeText($('pixCode').textContent).then(() => $('copy').textContent = 'Código copiado', select);
+  };
+  $('paid').onclick = onPaid;
+  if(onSkip) $('skip').onclick = onSkip;
+}
+function upsellScreen(){
+  screen(`<div class="check">✓</div><h1>Pagamento aprovado</h1><p class="desc">Antes de fechar, uma oferta para quem acabou de comprar a prensa.</p>
+    <div class="item"><span class="thumb">${ART.mill}</span><span class="grow"><b>${UPSELL.name}</b><small>${UPSELL.sub}. Vai no mesmo pacote, sem novo frete.</small><s>${brl(UPSELL.was)}</s> <span class="orderbump_price">${brl(UPSELL.price)}</span></span></div>
+    <button class="btn" id="yes">${order.method==='pix' ? 'Adicionar e gerar Pix de '+brl(UPSELL.price) : `Adicionar por ${brl(UPSELL.price)} no mesmo cartão`}</button>
+    <button class="btn btn-ghost" id="no">Não, obrigado</button>
+    <div class="note"><b>Upsell depois da compra.</b> O primeiro pedido já está garantido, então recusar não custa nada. No cartão é um clique, sem digitar os dados de novo (numa loja real, com cartão tokenizado pelo provedor). No Pix é preciso um segundo código.</div>`);
+  const add = () => { order.upsell = true; order.total += UPSELL.price; if(order.method==='card') order.payLabel += `, mais ${brl(UPSELL.price)} à vista`; thanks(); };
+  $('yes').onclick = () => order.method==='pix' ? pixScreen(UPSELL.price,'Pix do moedor',add,thanks) : add();
+  $('no').onclick = thanks;
+}
+function thanks(){
+  const items = order.upsell ? [...order.items, UPSELL] : order.items;
+  screen(`<div class="check">✓</div><h1>Pedido ${order.id} confirmado</h1><p class="desc">${esc(order.first)}, na loja real a confirmação iria para ${esc(order.email)}.</p>
+    ${items.map(i => itemHTML(i)).join('')}
+    <div class="detail total"><span>Total pago</span><span class="value">${brl(order.total)}<small>${order.payLabel}</small></span></div>
+    <p class="desc">${order.delivery}</p>
+    <button class="btn" id="account">Criar conta para acompanhar o pedido</button>
+    <button class="btn btn-ghost" id="restart">Reiniciar demonstração</button>`);
+  $('account').onclick = e => { e.target.disabled = true; e.target.textContent = 'Conta criada (simulação)'; };
+  $('restart').onclick = () => location.reload();
+}
+$('step3').onsubmit = e => {
+  e.preventDefault();
+  if(state.step!==3) return;
+  const card = state.method==='card';
+  if(card && !checkAll(['cc','ccname','val','cvv'])) return;
+  const t = calc(), p = installment(t.total, +$('parc').value);
+  order = {
+    id:'TC-'+String(Date.now()).slice(-6), method:state.method, items:t.items,
+    total: card ? p.total : t.total,
+    payLabel: card ? `cartão, ${p.n}x de ${brl(p.value)}` : 'Pix',
+    first:$('nome').value.trim().split(' ')[0], email:$('email').value,
+    delivery:`Entrega ${SHIPS[state.ship].name.toLowerCase()}: ${arrival(SHIPS[state.ship].days).replace(/\.$/,'')}.`
+  };
+  if(card){ $('finish').disabled = true; $('finish').textContent = 'Processando...'; setTimeout(upsellScreen, 1200); }
+  else pixScreen(order.total, 'Pague com Pix para concluir', upsellScreen);
+};
+
+/* ---------- Extras da demonstração ---------- */
+$('toggleNotes').onclick = e => {
+  const on = document.body.classList.toggle('show-notes');
+  e.target.setAttribute('aria-pressed', on);
+};
+$('fill').onclick = () => {
+  if($('checkout').hidden) return;
+  const data = {email:'maria.teste@exemplo.com', nome:'Maria Teste', cpf:'111.444.777-35', tel:'(11) 90000-0000', cc:'4111 1111 1111 1111', ccname:'MARIA TESTE', val:'12/30', cvv:'123', num:'100'};
+  Object.entries(data).forEach(([k,v]) => { $(k).value = v; if($(k+'-err')) check(k); });
+  $('cep').value = '01001-000'; preview(); lookupCep('01001000');
+};
+const mobile = matchMedia('(max-width:820px)');
+const syncResume = () => $('resume').open = !mobile.matches;
+mobile.addEventListener('change', syncResume); syncResume();
+$('resume').querySelector('summary').addEventListener('click', e => { if(!mobile.matches) e.preventDefault(); });
+let reserve = 15*60;
+const rt = setInterval(() => {
+  $('reserve').textContent = clock(--reserve);
+  if(!reserve){ clearInterval(rt); $('countbar').textContent = 'A reserva acabou, mas seu carrinho continua aqui.'; }
+}, 1000);
+render();
+})();
+</script>
 </body>
 </html>
+<!-- @guilherme.augusto78 -->

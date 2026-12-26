@@ -1,3 +1,4 @@
+// @guilherme.augusto78
 /**
  * Frontend da página de rastreamento.
  * Tenta consultar o backend local (/api/track?code=...) quando servido pelo server.js.
@@ -217,6 +218,7 @@ async function queryTracking(code, _courier = "") {
 }
 
 function renderNotFound(code) {
+// @guilherme.augusto78
   els.result.innerHTML = `
     <div class="result-empty">
       <h3>Rastreamento não encontrado para "${escapeHtml(code)}"</h3>
@@ -436,3 +438,4 @@ function init() {
 }
 
 init();
+// @guilherme.augusto78

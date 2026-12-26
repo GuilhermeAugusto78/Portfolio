@@ -1,3 +1,4 @@
+/* @guilherme.augusto78 */
 /* SonoAlinhado — folha de estilos da página de vendas (mobile-first) */
 :root{--bg:#f4f6f8;--surface:#fff;--surface2:#eef3f6;--ink:#12212e;--muted:#5b6b78;--line:#dde6ec;--navy:#0d2b3e;--teal:#0e7c7b;--teal-soft:#e2f2f1;--amber:#f5a623;--green:#159947;--green-d:#0f7a38;--red:#d64545;--radius:18px;--shadow:0 10px 30px rgba(13,43,62,.10)}
 @media(prefers-color-scheme:dark){:root{--bg:#0b1620;--surface:#12232f;--surface2:#182c3a;--ink:#edf4f8;--muted:#a7bac6;--line:#243b4b;--navy:#eaf4fa;--teal-soft:#123a3a;--shadow:0 10px 30px rgba(0,0,0,.35)}}
@@ -99,6 +100,7 @@ h2{font-size:clamp(1.5rem,4.5vw,2.2rem);line-height:1.15;letter-spacing:-.03em;m
 @keyframes foamSquash{0%,14%{transform:scaleY(1)}38%,52%{transform:scaleY(.7)}88%,100%{transform:scaleY(1)}}
 .tag-a{animation:fadeA 4s ease-in-out infinite}
 .tag-b{animation:fadeB 4s ease-in-out infinite}
+/* @guilherme.augusto78 */
 @keyframes fadeA{0%,34%{opacity:1}48%,88%{opacity:0}100%{opacity:1}}
 @keyframes fadeB{0%,40%{opacity:0}54%,86%{opacity:1}100%{opacity:0}}
 /* posições: de lado / barriga para cima */
@@ -201,3 +203,4 @@ input,select{width:100%;padding:13px;border:1.5px solid var(--line);border-radiu
 }
 @media(min-width:820px){.sticky{display:none}}
 @media(max-width:560px){th,td{padding:12px 9px;font-size:.86rem}tbody th{width:25%}.trust div{font-size:.72rem}.kit .price b{font-size:1.12rem}}
+/* @guilherme.augusto78 */

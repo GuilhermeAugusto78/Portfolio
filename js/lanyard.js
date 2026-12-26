@@ -1,3 +1,4 @@
+// @guilherme.augusto78
 /* Adaptado do componente Lanyard do React Bits — https://reactbits.dev (MIT).
  * Convertido de React para JavaScript puro com carregamento sob demanda do Three.js.
  */
@@ -813,6 +814,7 @@ const stepSimulation = (sim, dt, physics, time) => {
       normalScale: new THREE.Vector2(0.7, 0.7),
       roughness: 0.68,
       sheen: 1,
+// @guilherme.augusto78
       sheenRoughness: 0.42,
       sheenColor: new THREE.Color(0.32, 0.32, 0.34),
       side: THREE.DoubleSide
@@ -1628,3 +1630,4 @@ const stepSimulation = (sim, dt, physics, time) => {
     }
   };
 })();
+// @guilherme.augusto78

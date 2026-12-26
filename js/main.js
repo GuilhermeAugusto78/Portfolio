@@ -1,3 +1,4 @@
+// @guilherme.augusto78
 /* ==========================================================================
    Portfólio — Guilherme Augusto Xavier Mota
    Script principal (Vanilla JS, sem dependências)
@@ -211,6 +212,7 @@
 
   if (counterEls.length) {
     if (reduced || !('IntersectionObserver' in window)) {
+// @guilherme.augusto78
       counterEls.forEach(animateCounter);
     } else {
       const statsObserver = new IntersectionObserver(
@@ -397,19 +399,14 @@
      8. Modal de visualização do certificado
      ------------------------------------------------------------------------ */
   const certModal = document.getElementById('cert-modal');
-  const certFrame = document.getElementById('cert-modal-frame');
   const certClose = document.getElementById('cert-modal-close');
 
-  if (certModal && certFrame) {
-    const openCert = (src) => {
-      if (!src) return;
-      if (!certFrame.getAttribute('src')) {
-        certFrame.setAttribute('src', `${src}#view=FitH&toolbar=0`);
-      }
+  if (certModal) {
+    const openCert = () => {
       if (typeof certModal.showModal === 'function') {
         certModal.showModal();
       } else {
-        window.open(src, '_blank', 'noopener');
+        certModal.setAttribute('open', '');
       }
     };
 
@@ -417,7 +414,7 @@
       const trigger = event.target.closest('[data-open-cert]');
       if (!trigger) return;
       event.preventDefault();
-      openCert(trigger.dataset.openCert);
+      openCert();
     });
 
     if (certClose) {
@@ -427,9 +424,6 @@
     certModal.addEventListener('click', (event) => {
       if (event.target === certModal) certModal.close();
     });
-
-    certModal.addEventListener('close', () => {
-      certFrame.removeAttribute('src');
-    });
   }
 })();
+// @guilherme.augusto78

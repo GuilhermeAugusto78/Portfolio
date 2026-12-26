@@ -1,3 +1,4 @@
+// @guilherme.augusto78
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,6 +40,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(403);
     res.end('Forbidden');
     return;
+// @guilherme.augusto78
   }
 
   const serveFile = (target) => {
@@ -80,3 +82,4 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`Portfólio servido em http://localhost:${PORT}`);
 });
+// @guilherme.augusto78

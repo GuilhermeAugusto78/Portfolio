@@ -1,3 +1,4 @@
+// @guilherme.augusto78
 /* Dicionário de tradução para inglês (EN).
  * O texto em português (PT) vive diretamente no index.html.
  */
@@ -53,6 +54,7 @@ window.I18N_EN = {
   proj4_desc: 'High-conversion product sales page for an orthopedic pillow featuring an interactive gallery, bundle selector with savings calculation, benefits bar, and clear checkout CTA.',
 
   proj5_eyebrow: 'Landing Page · 2026',
+// @guilherme.augusto78
   proj5_title: 'Landing Page — First Sale Quiz',
   proj5_desc: 'Interactive free diagnostic funnel for Shopify merchants featuring a live progress bar, store dashboard preview, and responsive layout across desktop and mobile.',
 
@@ -71,6 +73,12 @@ window.I18N_EN = {
   cert1_desc: 'Topics: web programming fundamentals, HTML, CSS, JavaScript, Git, and GitHub.',
   cert_modal_close_aria: 'Close certificate',
   cert_modal_verify: 'Verify at Rocketseat',
+  cert_doc_heading: 'Certificate',
+  cert_doc_intro: 'Rocketseat Faculty of Technology certifies that',
+  cert_doc_body: 'Enrolled under RA no. 7319434, completed the extension program <strong>"Discover Specialization"</strong>, with a total workload of 12h, on 12/24/2026.',
+  cert_doc_topics: '<strong>Topics:</strong> web programming fundamentals, HTML, CSS, JavaScript, Git, and GitHub.',
+  cert_doc_legal: 'Legal Representative · Rocketseat SA',
+  cert_doc_issued: 'ISSUE DATE',
 
   skills_label: '// 04 languages',
   skills_title: 'Stack & Languages',
@@ -102,3 +110,4 @@ window.I18N_EN = {
   footer_credit: '© 2026 · Built by <span class="accent">@guilherme.augusto78</span>',
   footer_top: 'Back to top ↑'
 };
+// @guilherme.augusto78

@@ -1,3 +1,4 @@
+/* @guilherme.augusto78 */
 :root {
   --bg-page: #f6f6fa;
   --bg-card: #ffffff;
@@ -493,6 +494,7 @@ input {
   display: flex;
   align-items: center;
   justify-content: center;
+/* @guilherme.augusto78 */
   gap: 8px;
   padding: 22px 0;
 }
@@ -988,3 +990,4 @@ input {
     grid-template-columns: 1fr;
   }
 }
+/* @guilherme.augusto78 */
