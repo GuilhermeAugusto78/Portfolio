@@ -1,0 +1,1040 @@
+{%- liquid
+  assign open_first = section.settings.open_first_by_default
+-%}
+
+<section
+  id="ih-section-{{ section.id }}"
+  class="ih-section"
+  data-section-id="{{ section.id }}"
+  data-open-first="{{ open_first }}"
+  style="
+    --ih-bg: {{ section.settings.bg_color }};
+    --ih-card-bg: {{ section.settings.card_bg_color }};
+    --ih-heading-color: {{ section.settings.heading_color }};
+    --ih-text-color: {{ section.settings.text_color }};
+    --ih-dot-bg: {{ section.settings.dot_bg_color }};
+    --ih-dot-icon: {{ section.settings.dot_icon_color }};
+    --ih-popover-bg: {{ section.settings.popover_bg_color }};
+    --ih-popover-title: {{ section.settings.popover_title_color }};
+    --ih-popover-text: {{ section.settings.popover_text_color }};
+    --ih-price-color: {{ section.settings.price_color }};
+    --ih-link-color: {{ section.settings.link_color }};
+    --ih-container-max: {{ section.settings.container_width }}px;
+    --ih-card-radius: {{ section.settings.card_radius }}px;
+    --ih-img-radius: {{ section.settings.image_radius }}px;
+    --ih-pt: {{ section.settings.padding_top }}px;
+    --ih-pb: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="ih-container">
+    <div class="ih-frame{% if section.settings.show_frame_card %} ih-frame--card{% endif %}">
+      {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+        <header class="ih-header">
+          {%- if section.settings.heading != blank -%}
+            <h2 class="ih-heading">{{ section.settings.heading | escape }}</h2>
+          {%- endif -%}
+          {%- if section.settings.subheading != blank -%}
+            <div class="ih-subheading">{{ section.settings.subheading }}</div>
+          {%- endif -%}
+        </header>
+      {%- endif -%}
+
+      <div class="ih-stage-wrap">
+        <div class="ih-stage{% if section.settings.image_ratio != 'auto' %} ih-stage--{{ section.settings.image_ratio }}{% endif %}">
+          {%- if section.settings.image != blank -%}
+            {{
+              section.settings.image
+              | image_url: width: 1800
+              | image_tag:
+                loading: 'lazy',
+                widths: '600, 900, 1200, 1600, 1800',
+                sizes: '(max-width: 749px) 100vw, 90vw',
+                class: 'ih-main-img',
+                alt: section.settings.image.alt | default: section.settings.heading
+            }}
+          {%- else -%}
+            {%- if section.settings.fallback_asset != blank -%}
+              <img
+                src="{{ section.settings.fallback_asset | asset_url }}"
+                alt="{{ section.settings.heading | escape }}"
+                class="ih-main-img"
+                width="1600"
+                height="1066"
+                loading="lazy"
+              >
+            {%- else -%}
+              {{ 'lifestyle-2' | placeholder_svg_tag: 'ih-main-img ih-placeholder' }}
+            {%- endif -%}
+          {%- endif -%}
+
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign product_obj = block.settings.product
+              assign item_title = block.settings.custom_title
+              assign item_desc = block.settings.custom_description
+              assign item_price = block.settings.custom_price
+              assign item_compare_price = blank
+              assign item_url = block.settings.custom_url
+              assign item_image = block.settings.custom_image
+
+              if product_obj != blank
+                assign item_title = product_obj.title
+                if product_obj.description != blank
+                  assign item_desc = product_obj.description | strip_html | truncate: 95
+                else
+                  assign item_desc = blank
+                endif
+                assign item_price = product_obj.price | money
+                if product_obj.compare_at_price > product_obj.price
+                  assign item_compare_price = product_obj.compare_at_price | money
+                endif
+                assign item_url = product_obj.url
+                assign item_image = product_obj.featured_image
+
+                if block.settings.override_product_info
+                  if block.settings.custom_title != blank
+                    assign item_title = block.settings.custom_title
+                  endif
+                  if block.settings.custom_description != blank
+                    assign item_desc = block.settings.custom_description
+                  endif
+                  if block.settings.custom_price != blank
+                    assign item_price = block.settings.custom_price
+                    assign item_compare_price = blank
+                  endif
+                  if block.settings.custom_url != blank
+                    assign item_url = block.settings.custom_url
+                  endif
+                  if block.settings.custom_image != blank
+                    assign item_image = block.settings.custom_image
+                  endif
+                endif
+              endif
+
+              assign is_initially_open = false
+              if open_first and forloop.first
+                assign is_initially_open = true
+              endif
+            -%}
+
+            <div
+              class="ih-hotspot{% if is_initially_open %} is-active{% endif %}"
+              style="left: {{ block.settings.x_position }}%; top: {{ block.settings.y_position }}%;"
+              data-hotspot-id="{{ block.id }}"
+              data-x="{{ block.settings.x_position }}"
+              data-y="{{ block.settings.y_position }}"
+              {{ block.shopify_attributes }}
+            >
+              <button
+                type="button"
+                class="ih-dot{% if section.settings.pulse_animation %} ih-dot--pulse{% endif %}"
+                aria-expanded="{% if is_initially_open %}true{% else %}false{% endif %}"
+                aria-controls="ih-popover-{{ block.id }}"
+                aria-label="{{ item_title | default: 'Ver detalhes do produto' | escape }}"
+              >
+                <span class="ih-dot-icon ih-dot-icon--plus" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M8 3.5V12.5M3.5 8H12.5"/>
+                  </svg>
+                </span>
+                <span class="ih-dot-icon ih-dot-icon--minus" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M3.5 8H12.5"/>
+                  </svg>
+                </span>
+              </button>
+
+              <div
+                id="ih-popover-{{ block.id }}"
+                class="ih-popover{% if block.settings.y_position > 50 %} ih-popover--above{% else %} ih-popover--below{% endif %}"
+                role="dialog"
+                aria-label="{{ item_title | default: 'Detalhes do produto' | escape }}"
+                {% unless is_initially_open %}hidden{% endunless %}
+              >
+                <button type="button" class="ih-popover-close" aria-label="Fechar">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M4 4L12 12M12 4L4 12"/>
+                  </svg>
+                </button>
+
+                <div class="ih-popover-inner">
+                  {%- if item_image != blank -%}
+                    <div class="ih-popover-thumb">
+                      {%- if item_url != blank -%}
+                        <a href="{{ item_url }}" tabindex="-1">
+                          {{
+                            item_image
+                            | image_url: width: 240
+                            | image_tag:
+                              loading: 'lazy',
+                              alt: item_title | default: ''
+                          }}
+                        </a>
+                      {%- else -%}
+                        {{
+                          item_image
+                          | image_url: width: 240
+                          | image_tag:
+                            loading: 'lazy',
+                            alt: item_title | default: ''
+                        }}
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+
+                  <div class="ih-popover-body">
+                    {%- if item_title != blank -%}
+                      <h3 class="ih-popover-title">
+                        {%- if item_url != blank -%}
+                          <a href="{{ item_url }}">{{ item_title | escape }}</a>
+                        {%- else -%}
+                          {{ item_title | escape }}
+                        {%- endif -%}
+                      </h3>
+                    {%- endif -%}
+
+                    {%- if block.settings.show_description and item_desc != blank -%}
+                      <p class="ih-popover-desc">{{ item_desc | escape }}</p>
+                    {%- endif -%}
+
+                    {%- if block.settings.show_price and item_price != blank -%}
+                      <div class="ih-popover-prices">
+                        <span class="ih-price">{{ item_price }}</span>
+                        {%- if item_compare_price != blank -%}
+                          <s class="ih-compare-price">{{ item_compare_price }}</s>
+                        {%- endif -%}
+                      </div>
+                    {%- endif -%}
+
+                    {%- if item_url != blank -%}
+                      <a href="{{ item_url }}" class="ih-popover-link">
+                        <span>{{ block.settings.link_label | default: 'Ver produto' | escape }}</span>
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3.5 8H12.5M9 4.5L12.5 8L9 11.5"/>
+                        </svg>
+                      </a>
+                    {%- endif -%}
+                  </div>
+                </div>
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <div class="ih-mobile-drawer" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .ih-section {
+    background-color: var(--ih-bg);
+    padding: var(--ih-pt) 20px var(--ih-pb);
+    width: 100%;
+    box-sizing: border-box;
+    font-family: var(--font-body-family, inherit);
+  }
+
+  .ih-section *,
+  .ih-section *::before,
+  .ih-section *::after {
+    box-sizing: border-box;
+  }
+
+  .ih-container {
+    max-width: var(--ih-container-max);
+    margin: 0 auto;
+  }
+
+  .ih-frame--card {
+    background-color: var(--ih-card-bg);
+    border-radius: var(--ih-card-radius);
+    padding: 40px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+  }
+
+  .ih-header {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 28px;
+  }
+
+  .ih-heading {
+    font-family: var(--font-heading-family, inherit);
+    color: var(--ih-heading-color);
+    font-size: clamp(1.6rem, 2.8vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0 0 10px;
+    letter-spacing: -0.02em;
+  }
+
+  .ih-subheading {
+    color: var(--ih-text-color);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .ih-stage-wrap {
+    position: relative;
+  }
+
+  .ih-stage {
+    position: relative;
+    width: 100%;
+    border-radius: var(--ih-img-radius);
+    overflow: visible;
+    background-color: #e5e7eb;
+  }
+
+  .ih-stage--16_9 {
+    aspect-ratio: 16 / 9;
+  }
+
+  .ih-stage--4_3 {
+    aspect-ratio: 4 / 3;
+  }
+
+  .ih-stage--3_2 {
+    aspect-ratio: 3 / 2;
+  }
+
+  .ih-main-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: var(--ih-img-radius);
+  }
+
+  .ih-hotspot {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+  }
+
+  .ih-hotspot.is-active {
+    z-index: 20;
+  }
+
+  .ih-dot {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    background-color: var(--ih-dot-bg);
+    color: var(--ih-dot-icon);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .ih-dot:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  }
+
+  .ih-dot:focus-visible {
+    outline: 2px solid var(--ih-link-color);
+    outline-offset: 3px;
+  }
+
+  .ih-dot--pulse::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid var(--ih-dot-bg);
+    opacity: 0.65;
+    animation: ih-pulse 2.2s infinite ease-out;
+    pointer-events: none;
+  }
+
+  .ih-hotspot.is-active .ih-dot--pulse::before {
+    animation: none;
+    opacity: 0;
+  }
+
+  @keyframes ih-pulse {
+    0% { transform: scale(0.95); opacity: 0.7; }
+    70% { transform: scale(1.35); opacity: 0; }
+    100% { transform: scale(1.35); opacity: 0; }
+  }
+
+  .ih-dot-icon {
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ih-dot-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ih-dot-icon--minus {
+    display: none;
+  }
+
+  .ih-hotspot.is-active .ih-dot-icon--plus {
+    display: none;
+  }
+
+  .ih-hotspot.is-active .ih-dot-icon--minus {
+    display: inline-flex;
+  }
+
+  .ih-popover {
+    position: absolute;
+    left: 50%;
+    transform: translateX(calc(-50% + var(--ih-shift-x, 0px)));
+    width: 300px;
+    max-width: calc(100vw - 48px);
+    background-color: var(--ih-popover-bg);
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.08);
+    z-index: 30;
+    animation: ih-fade-in 0.18s ease-out;
+  }
+
+  .ih-popover[hidden] {
+    display: none;
+  }
+
+  .ih-popover--above {
+    bottom: calc(100% + 14px);
+  }
+
+  .ih-popover--below {
+    top: calc(100% + 14px);
+  }
+
+  @keyframes ih-fade-in {
+    from { opacity: 0; transform: translateX(calc(-50% + var(--ih-shift-x, 0px))) translateY(4px); }
+    to { opacity: 1; transform: translateX(calc(-50% + var(--ih-shift-x, 0px))) translateY(0); }
+  }
+
+  .ih-popover-close {
+    display: none;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0, 0, 0, 0.06);
+    color: var(--ih-popover-title);
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .ih-popover-close svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ih-popover-inner {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .ih-popover-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background-color: #f3f4f6;
+  }
+
+  .ih-popover-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ih-popover-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ih-popover-title {
+    font-family: var(--font-heading-family, inherit);
+    color: var(--ih-popover-title);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 0 0 4px;
+  }
+
+  .ih-popover-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .ih-popover-title a:hover {
+    text-decoration: underline;
+  }
+
+  .ih-popover-desc {
+    color: var(--ih-popover-text);
+    font-size: 0.8rem;
+    line-height: 1.45;
+    margin: 0 0 8px;
+  }
+
+  .ih-popover-prices {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .ih-price {
+    color: var(--ih-price-color);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .ih-compare-price {
+    color: var(--ih-popover-text);
+    font-size: 0.8rem;
+    opacity: 0.75;
+  }
+
+  .ih-popover-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--ih-link-color);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .ih-popover-link svg {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.15s ease;
+  }
+
+  .ih-popover-link:hover svg {
+    transform: translateX(3px);
+  }
+
+  .ih-mobile-drawer {
+    display: none;
+  }
+
+  @media (max-width: 749px) {
+    .ih-frame--card {
+      padding: 22px 16px;
+    }
+
+    .ih-dot {
+      width: 28px;
+      height: 28px;
+    }
+
+    .ih-popover {
+      display: none !important;
+    }
+
+    .ih-mobile-drawer:not(:empty) {
+      display: block;
+      margin-top: 14px;
+    }
+
+    .ih-mobile-card {
+      position: relative;
+      background-color: var(--ih-popover-bg);
+      border-radius: 12px;
+      padding: 14px 36px 14px 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    .ih-mobile-card .ih-popover-close {
+      display: inline-flex;
+    }
+  }
+{% endstylesheet %}
+
+<script>
+  (function() {
+    function initHotspotSection(section) {
+      if (!section || section.dataset.ihInitialized === 'true') return;
+      section.dataset.ihInitialized = 'true';
+
+      const stage = section.querySelector('.ih-stage');
+      const hotspots = Array.from(section.querySelectorAll('.ih-hotspot'));
+      const mobileDrawer = section.querySelector('.ih-mobile-drawer');
+
+      function clampPopover(hotspot) {
+        const popover = hotspot.querySelector('.ih-popover');
+        if (!popover || !stage || popover.hasAttribute('hidden')) return;
+
+        popover.style.setProperty('--ih-shift-x', '0px');
+        const stageRect = stage.getBoundingClientRect();
+        const popRect = popover.getBoundingClientRect();
+        const pad = 12;
+        let shift = 0;
+
+        if (popRect.left < stageRect.left + pad) {
+          shift = (stageRect.left + pad) - popRect.left;
+        } else if (popRect.right > stageRect.right - pad) {
+          shift = (stageRect.right - pad) - popRect.right;
+        }
+        popover.style.setProperty('--ih-shift-x', shift + 'px');
+      }
+
+      function renderMobileDrawer(hotspot) {
+        if (!mobileDrawer) return;
+        mobileDrawer.innerHTML = '';
+        if (!hotspot) return;
+
+        const popover = hotspot.querySelector('.ih-popover');
+        if (!popover) return;
+
+        const card = document.createElement('div');
+        card.className = 'ih-mobile-card';
+        card.innerHTML = popover.innerHTML;
+        const closeBtn = card.querySelector('.ih-popover-close');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', function() {
+            closeAll();
+          });
+        }
+        mobileDrawer.appendChild(card);
+      }
+
+      function closeAll() {
+        hotspots.forEach(function(hs) {
+          hs.classList.remove('is-active');
+          const btn = hs.querySelector('.ih-dot');
+          const pop = hs.querySelector('.ih-popover');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+          if (pop) pop.setAttribute('hidden', '');
+        });
+        if (mobileDrawer) mobileDrawer.innerHTML = '';
+      }
+
+      function openHotspot(hotspot) {
+        closeAll();
+        hotspot.classList.add('is-active');
+        const btn = hotspot.querySelector('.ih-dot');
+        const pop = hotspot.querySelector('.ih-popover');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+        if (pop) {
+          pop.removeAttribute('hidden');
+          clampPopover(hotspot);
+        }
+        renderMobileDrawer(hotspot);
+      }
+
+      hotspots.forEach(function(hotspot) {
+        const btn = hotspot.querySelector('.ih-dot');
+        const closeBtn = hotspot.querySelector('.ih-popover-close');
+        if (btn) {
+          btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (hotspot.classList.contains('is-active')) {
+              closeAll();
+            } else {
+              openHotspot(hotspot);
+            }
+          });
+        }
+        if (closeBtn) {
+          closeBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            closeAll();
+          });
+        }
+      });
+
+      document.addEventListener('click', function(e) {
+        if (!section.contains(e.target)) {
+          closeAll();
+        }
+      });
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          closeAll();
+        }
+      });
+
+      window.addEventListener('resize', function() {
+        const active = section.querySelector('.ih-hotspot.is-active');
+        if (active) clampPopover(active);
+      });
+
+      const initiallyActive = section.querySelector('.ih-hotspot.is-active');
+      if (initiallyActive) {
+        clampPopover(initiallyActive);
+        renderMobileDrawer(initiallyActive);
+      }
+    }
+
+    document.querySelectorAll('.ih-section').forEach(initHotspotSection);
+
+    document.addEventListener('shopify:section:load', function(e) {
+      const sec = e.target.querySelector('.ih-section');
+      if (sec) initHotspotSection(sec);
+    });
+
+    document.addEventListener('shopify:block:select', function(e) {
+      const hotspot = e.target.closest('.ih-hotspot');
+      if (!hotspot) return;
+      const section = hotspot.closest('.ih-section');
+      if (!section) return;
+      const btn = hotspot.querySelector('.ih-dot');
+      if (btn && !hotspot.classList.contains('is-active')) {
+        btn.click();
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Imagem com Hotspots",
+  "tag": "section",
+  "class": "section-image-hotspots",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Cabeçalho"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Título",
+      "default": "Explore a Coleção LÚMÉ"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Subtítulo"
+    },
+    {
+      "type": "header",
+      "content": "Imagem Principal"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Imagem principal"
+    },
+    {
+      "type": "text",
+      "id": "fallback_asset",
+      "label": "Asset padrão (opcional)"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Proporção da imagem",
+      "default": "auto",
+      "options": [
+        { "value": "auto", "label": "Original da imagem" },
+        { "value": "16_9", "label": "Widescreen (16:9)" },
+        { "value": "3_2", "label": "Paisagem (3:2)" },
+        { "value": "4_3", "label": "Clássica (4:3)" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Comportamento dos Hotspots"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_first_by_default",
+      "label": "Abrir o primeiro hotspot automaticamente",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "pulse_animation",
+      "label": "Animação de pulso nos pontos",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_frame_card",
+      "label": "Exibir moldura branca ao redor da seção",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Cores"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Fundo da seção",
+      "default": "#f4f6fb"
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Fundo da moldura",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Cor do título",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Cor do subtítulo",
+      "default": "#555555"
+    },
+    {
+      "type": "color",
+      "id": "dot_bg_color",
+      "label": "Cor dos pontos (hotspots)",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "dot_icon_color",
+      "label": "Cor do ícone (+ / -) do ponto",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "popover_bg_color",
+      "label": "Fundo do popover",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "popover_title_color",
+      "label": "Cor do título no popover",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "popover_text_color",
+      "label": "Cor da descrição no popover",
+      "default": "#555555"
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Cor do preço",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "Cor do link para o produto",
+      "default": "#2563eb"
+    },
+    {
+      "type": "header",
+      "content": "Espaçamento e Bordas"
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "label": "Largura máxima",
+      "min": 960,
+      "max": 1440,
+      "step": 20,
+      "unit": "px",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Arredondamento da moldura",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "label": "Arredondamento da imagem",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Espaçamento superior",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Espaçamento inferior",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "hotspot",
+      "name": "Hotspot de Produto",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Posição na Imagem"
+        },
+        {
+          "type": "range",
+          "id": "x_position",
+          "label": "Posição horizontal (X)",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "y_position",
+          "label": "Posição vertical (Y)",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "header",
+          "content": "Produto Vinculado"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Produto (preenche imagem, título, preço e link)"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_price",
+          "label": "Exibir preço",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_description",
+          "label": "Exibir descrição",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "Texto do link",
+          "default": "Ver produto"
+        },
+        {
+          "type": "header",
+          "content": "Sobrescrever Dados (Opcional)"
+        },
+        {
+          "type": "checkbox",
+          "id": "override_product_info",
+          "label": "Sobrescrever dados do produto selecionado",
+          "default": false
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_image",
+          "label": "Imagem personalizada no popover"
+        },
+        {
+          "type": "text",
+          "id": "custom_title",
+          "label": "Título personalizado (se não usar produto)"
+        },
+        {
+          "type": "textarea",
+          "id": "custom_description",
+          "label": "Descrição personalizada (se não usar produto)"
+        },
+        {
+          "type": "text",
+          "id": "custom_price",
+          "label": "Preço personalizado (se não usar produto)"
+        },
+        {
+          "type": "url",
+          "id": "custom_url",
+          "label": "Link personalizado (se não usar produto)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Imagem com Hotspots",
+      "blocks": [
+        {
+          "type": "hotspot",
+          "settings": {
+            "x_position": 49,
+            "y_position": 42,
+            "custom_title": "Sérum Facial Glow LÚMÉ",
+            "custom_description": "Óleo hidratante iluminador com vitamina E e toque seco.",
+            "custom_price": "R$ 129,90"
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "x_position": 36,
+            "y_position": 55,
+            "custom_title": "Base Líquida Silk Skin",
+            "custom_description": "Cobertura natural construtível com acabamento acetinado.",
+            "custom_price": "R$ 149,90"
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "x_position": 60,
+            "y_position": 52,
+            "custom_title": "Hydra Gloss Labial",
+            "custom_description": "Brilho espelhado e hidratação intensa sem sensação pegajosa.",
+            "custom_price": "R$ 79,90"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

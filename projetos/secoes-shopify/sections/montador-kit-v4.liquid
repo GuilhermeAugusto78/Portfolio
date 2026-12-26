@@ -1,0 +1,1644 @@
+{%- liquid
+  assign bb = 'bb-' | append: section.id
+  assign q1 = section.settings.size_1_qty
+  assign d1 = section.settings.size_1_discount
+  assign q2 = section.settings.size_2_qty
+  assign d2 = section.settings.size_2_discount
+  assign q3 = section.settings.size_3_qty
+  assign d3 = section.settings.size_3_discount
+-%}
+
+<section
+  id="{{ bb }}"
+  class="bb-section"
+  data-bb-root
+  data-sub-discount="{{ section.settings.subscription_discount }}"
+  data-cart-add-url="{{ routes.cart_add_url }}.js"
+  data-root-url="{{ routes.root_url }}"
+  style="
+    --bb-bg: {{ section.settings.bg_color }};
+    --bb-card: {{ section.settings.card_color }};
+    --bb-ink: {{ section.settings.ink_color }};
+    --bb-muted: {{ section.settings.muted_color }};
+    --bb-border: {{ section.settings.border_color }};
+    --bb-accent: {{ section.settings.accent_color }};
+    --bb-accent-text: {{ section.settings.accent_text_color }};
+    --bb-radius: {{ section.settings.card_radius }}px;
+    --bb-pt: {{ section.settings.padding_top }}px;
+    --bb-pb: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="bb-container">
+    {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+      <header class="bb-header">
+        {%- if section.settings.heading != blank -%}
+          <h2 class="bb-heading">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subheading != blank -%}
+          <div class="bb-subheading">{{ section.settings.subheading }}</div>
+        {%- endif -%}
+      </header>
+    {%- endif -%}
+
+    <div class="bb-layout">
+      <div class="bb-main">
+        <div class="bb-mobile-steps" aria-hidden="false">
+          <div class="bb-step-head">
+            <span class="bb-num">1</span>
+            <span class="bb-step-label">{{ section.settings.step_1_title | escape }}</span>
+          </div>
+          <div class="bb-sizes" role="group" aria-label="Tamanho do kit">
+            <div class="bb-size">
+              <button type="button" class="bb-pill" data-bb-size="{{ q1 }}" data-discount="{{ d1 }}" data-note="{{ section.settings.size_1_note | escape }}" aria-pressed="false">
+                {{ q1 }} itens
+              </button>
+              {%- if d1 > 0 -%}
+                <span class="bb-tag">-{{ d1 }}%</span>
+              {%- endif -%}
+            </div>
+            <div class="bb-size">
+              <button type="button" class="bb-pill" data-bb-size="{{ q2 }}" data-discount="{{ d2 }}" data-note="{{ section.settings.size_2_note | escape }}" aria-pressed="true">
+                {{ q2 }} itens
+              </button>
+              {%- if d2 > 0 -%}
+                <span class="bb-tag">-{{ d2 }}%</span>
+              {%- endif -%}
+            </div>
+            <div class="bb-size">
+              <button type="button" class="bb-pill" data-bb-size="{{ q3 }}" data-discount="{{ d3 }}" data-note="{{ section.settings.size_3_note | escape }}" aria-pressed="false">
+                {{ q3 }} itens
+              </button>
+              {%- if d3 > 0 -%}
+                <span class="bb-tag">-{{ d3 }}%</span>
+              {%- endif -%}
+            </div>
+          </div>
+        </div>
+
+        <div class="bb-grid bb-grid--mob-{{ section.settings.mobile_columns }}" data-bb-grid>
+          {%- if section.blocks.size > 0 -%}
+            {%- for block in section.blocks -%}
+              {%- assign p = block.settings.product -%}
+              {%- if p != blank -%}
+                {%- assign v = p.selected_or_first_available_variant -%}
+                {%- assign plan = p.selling_plan_groups.first.selling_plans.first -%}
+                {%- assign plan_adj = plan.price_adjustments.first -%}
+                {%- assign plan_pct = 0 -%}
+                {%- if plan_adj and plan_adj.value_type == 'percentage' -%}
+                  {%- assign plan_pct = plan_adj.value -%}
+                {%- endif -%}
+
+                <article
+                  class="bb-product"
+                  data-bb-card
+                  data-id="{{ v.id }}"
+                  data-price="{{ v.price }}"
+                  data-title="{{ p.title | escape }}"
+                  data-image="{{ v.featured_image | default: p.featured_image | image_url: width: 240 }}"
+                  data-plan-id="{{ plan.id }}"
+                  data-plan-pct="{{ plan_pct }}"
+                  data-qty="0"
+                  {{ block.shopify_attributes }}
+                >
+                  {%- if block.settings.best_seller -%}
+                    <span class="bb-badge">Mais vendido</span>
+                  {%- endif -%}
+
+                  <div class="bb-product-media">
+                    {%- if p.featured_image != blank -%}
+                      {{
+                        p.featured_image
+                        | image_url: width: 480
+                        | image_tag:
+                          loading: 'lazy',
+                          class: 'bb-product-img',
+                          alt: p.featured_image.alt | default: p.title | escape
+                      }}
+                    {%- else -%}
+                      {{ 'product-1' | placeholder_svg_tag: 'bb-product-img' }}
+                    {%- endif -%}
+                  </div>
+
+                  <div class="bb-info">
+                    <h3 class="bb-product-title">{{ p.title | escape }}</h3>
+                    <p class="bb-price" data-bb-card-price>{{ v.price | money }}</p>
+
+                    {%- if p.has_only_default_variant == false -%}
+                      <select class="bb-variant-select" data-bb-variant aria-label="Selecionar variante de {{ p.title | escape }}">
+                        {%- for variant in p.variants -%}
+                          <option
+                            value="{{ variant.id }}"
+                            data-price="{{ variant.price }}"
+                            data-price-formatted="{{ variant.price | money | escape }}"
+                            data-image="{{ variant.featured_image | default: p.featured_image | image_url: width: 240 }}"
+                            {% if variant.id == v.id %}selected{% endif %}
+                            {% unless variant.available %}disabled{% endunless %}
+                          >
+                            {{ variant.title | escape }}{% unless variant.available %} (Esgotado){% endunless %}
+                          </option>
+                        {%- endfor -%}
+                      </select>
+                    {%- endif -%}
+
+                    <div class="bb-card-actions">
+                      <button type="button" class="bb-btn bb-btn--add" data-bb-inc>
+                        + Adicionar
+                      </button>
+                      <div class="bb-stepper" data-bb-stepper hidden>
+                        <button type="button" class="bb-step-btn" data-bb-dec aria-label="Remover uma unidade">−</button>
+                        <span class="bb-step-qty" data-bb-card-qty>0</span>
+                        <button type="button" class="bb-step-btn" data-bb-inc aria-label="Adicionar mais uma unidade">+</button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- else -%}
+            {%- for p in collections.all.products limit: 6 -%}
+              {%- assign v = p.selected_or_first_available_variant -%}
+              {%- assign plan = p.selling_plan_groups.first.selling_plans.first -%}
+              {%- assign plan_adj = plan.price_adjustments.first -%}
+              {%- assign plan_pct = 0 -%}
+              {%- if plan_adj and plan_adj.value_type == 'percentage' -%}
+                {%- assign plan_pct = plan_adj.value -%}
+              {%- endif -%}
+
+              <article
+                class="bb-product"
+                data-bb-card
+                data-id="{{ v.id }}"
+                data-price="{{ v.price }}"
+                data-title="{{ p.title | escape }}"
+                data-image="{{ v.featured_image | default: p.featured_image | image_url: width: 240 }}"
+                data-plan-id="{{ plan.id }}"
+                data-plan-pct="{{ plan_pct }}"
+                data-qty="0"
+              >
+                {%- if forloop.first -%}
+                  <span class="bb-badge">Mais vendido</span>
+                {%- endif -%}
+
+                <div class="bb-product-media">
+                  {%- if p.featured_image != blank -%}
+                    {{
+                      p.featured_image
+                      | image_url: width: 480
+                      | image_tag:
+                        loading: 'lazy',
+                        class: 'bb-product-img',
+                        alt: p.featured_image.alt | default: p.title | escape
+                    }}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag: 'bb-product-img' }}
+                  {%- endif -%}
+                </div>
+
+                <div class="bb-info">
+                  <h3 class="bb-product-title">{{ p.title | escape }}</h3>
+                  <p class="bb-price" data-bb-card-price>{{ v.price | money }}</p>
+
+                  {%- if p.has_only_default_variant == false -%}
+                    <select class="bb-variant-select" data-bb-variant aria-label="Selecionar variante de {{ p.title | escape }}">
+                      {%- for variant in p.variants -%}
+                        <option
+                          value="{{ variant.id }}"
+                          data-price="{{ variant.price }}"
+                          data-price-formatted="{{ variant.price | money | escape }}"
+                          data-image="{{ variant.featured_image | default: p.featured_image | image_url: width: 240 }}"
+                          {% if variant.id == v.id %}selected{% endif %}
+                          {% unless variant.available %}disabled{% endunless %}
+                        >
+                          {{ variant.title | escape }}{% unless variant.available %} (Esgotado){% endunless %}
+                        </option>
+                      {%- endfor -%}
+                    </select>
+                  {%- endif -%}
+
+                  <div class="bb-card-actions">
+                    <button type="button" class="bb-btn bb-btn--add" data-bb-inc>
+                      + Adicionar
+                    </button>
+                    <div class="bb-stepper" data-bb-stepper hidden>
+                      <button type="button" class="bb-step-btn" data-bb-dec aria-label="Remover uma unidade">−</button>
+                      <span class="bb-step-qty" data-bb-card-qty>0</span>
+                      <button type="button" class="bb-step-btn" data-bb-inc aria-label="Adicionar mais uma unidade">+</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+      </div>
+
+      <aside class="bb-panel" aria-label="Resumo do kit">
+        <div class="bb-step bb-step--desktop-sizes">
+          <h3 class="bb-step-title"><span class="bb-num">1</span> {{ section.settings.step_1_title | escape }}</h3>
+          <div class="bb-sizes" role="group" aria-label="Tamanho do kit">
+            <div class="bb-size">
+              <button type="button" class="bb-pill" data-bb-size="{{ q1 }}" data-discount="{{ d1 }}" data-note="{{ section.settings.size_1_note | escape }}" aria-pressed="false">
+                {{ q1 }} itens
+              </button>
+              {%- if d1 > 0 -%}
+                <span class="bb-tag">-{{ d1 }}%</span>
+              {%- endif -%}
+            </div>
+            <div class="bb-size">
+              <button type="button" class="bb-pill" data-bb-size="{{ q2 }}" data-discount="{{ d2 }}" data-note="{{ section.settings.size_2_note | escape }}" aria-pressed="true">
+                {{ q2 }} itens
+              </button>
+              {%- if d2 > 0 -%}
+                <span class="bb-tag">-{{ d2 }}%</span>
+              {%- endif -%}
+            </div>
+            <div class="bb-size">
+              <button type="button" class="bb-pill" data-bb-size="{{ q3 }}" data-discount="{{ d3 }}" data-note="{{ section.settings.size_3_note | escape }}" aria-pressed="false">
+                {{ q3 }} itens
+              </button>
+              {%- if d3 > 0 -%}
+                <span class="bb-tag">-{{ d3 }}%</span>
+              {%- endif -%}
+            </div>
+          </div>
+          <p class="bb-size-note" data-bb-size-note aria-live="polite">{{ section.settings.size_2_note | escape }}</p>
+        </div>
+
+        <div class="bb-step">
+          <div class="bb-step-row">
+            <h3 class="bb-step-title"><span class="bb-num">2</span> {{ section.settings.step_2_title | escape }}</h3>
+            <span class="bb-count-badge" data-bb-count>0/{{ q2 }}</span>
+          </div>
+          <div class="bb-meter" aria-live="polite">
+            <div class="bb-meter-track">
+              <span class="bb-meter-fill" data-bb-meter>&nbsp;</span>
+            </div>
+          </div>
+          <div class="bb-slots" data-bb-slots></div>
+          <button type="button" class="bb-more" data-bb-more hidden>Mostrar todos</button>
+        </div>
+
+        {%- if section.settings.show_subscription -%}
+          <div class="bb-step">
+            <h3 class="bb-step-title"><span class="bb-num">3</span> {{ section.settings.step_3_title | escape }}</h3>
+            <div class="bb-freq" role="radiogroup">
+              <label class="bb-opt">
+                <span class="bb-opt-left">
+                  <input type="radio" name="{{ bb }}-freq" value="once" checked>
+                  <span class="bb-opt-label">Compra única</span>
+                </span>
+                <span class="bb-opt-price" data-bb-once></span>
+              </label>
+              <label class="bb-opt">
+                <span class="bb-opt-left">
+                  <input type="radio" name="{{ bb }}-freq" value="sub">
+                  <span class="bb-opt-label" data-bb-sub-label>Assinatura mensal −{{ section.settings.subscription_discount }}%, cancele quando quiser</span>
+                </span>
+                <span class="bb-opt-price" data-bb-sub></span>
+              </label>
+            </div>
+          </div>
+        {%- endif -%}
+
+        <div class="bb-summary">
+          <div class="bb-row bb-detail"><span>Subtotal</span><span data-bb-subtotal>R$ 0,00</span></div>
+          <div class="bb-row bb-detail"><span>Descontos</span><span data-bb-discount>-</span></div>
+          <div class="bb-row bb-total"><span>Total</span><span data-bb-total>R$ 0,00</span></div>
+          <p class="bb-message" data-bb-message role="status"></p>
+          <button type="button" class="bb-btn bb-btn--primary" data-bb-add data-label="{{ section.settings.button_label | escape }}" disabled>
+            {{ section.settings.button_label | escape }}
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    {%- if section.settings.image != blank or section.settings.description != blank -%}
+      <div class="bb-extra">
+        {%- if section.settings.image != blank -%}
+          <div class="bb-extra-media">
+            {{
+              section.settings.image
+              | image_url: width: 1200
+              | image_tag:
+                loading: 'lazy',
+                widths: '500, 900, 1200',
+                sizes: '(max-width: 900px) 100vw, 50vw',
+                alt: section.settings.image.alt | default: section.settings.image_alt | escape
+            }}
+          </div>
+        {%- endif -%}
+        {%- if section.settings.description != blank -%}
+          <div class="bb-extra-text">{{ section.settings.description }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="bb-mobile-bar" data-bb-mobile-bar>
+    <div class="bb-mobile-bar-track">
+      <span class="bb-mobile-bar-fill" data-bb-mobile-meter>&nbsp;</span>
+    </div>
+    <div class="bb-mobile-bar-inner">
+      <div class="bb-mobile-bar-info">
+        <span class="bb-mobile-bar-count" data-bb-mobile-count>0/{{ q2 }} itens</span>
+        <span class="bb-mobile-bar-total" data-bb-mobile-total>R$ 0,00</span>
+      </div>
+      <button type="button" class="bb-btn bb-btn--primary bb-mobile-bar-btn" data-bb-add-mobile disabled>
+        {{ section.settings.button_label | escape }}
+      </button>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .bb-section {
+    background-color: var(--bb-bg);
+    color: var(--bb-ink);
+    padding: var(--bb-pt) 20px var(--bb-pb);
+    font-family: var(--font-body-family, inherit);
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .bb-section *,
+  .bb-section *::before,
+  .bb-section *::after {
+    box-sizing: border-box;
+  }
+
+  .bb-container {
+    max-width: 1260px;
+    margin: 0 auto;
+  }
+
+  .bb-header {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 40px;
+  }
+
+  .bb-heading {
+    font-family: var(--font-heading-family, inherit);
+    color: var(--bb-ink);
+    font-size: clamp(1.75rem, 3vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0 0 12px;
+    letter-spacing: -0.02em;
+  }
+
+  .bb-subheading {
+    color: var(--bb-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .bb-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 36px;
+    align-items: start;
+  }
+
+  .bb-mobile-steps {
+    display: none;
+  }
+
+  .bb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 20px;
+  }
+
+  .bb-product {
+    position: relative;
+    background-color: var(--bb-card);
+    border: 1px solid var(--bb-border);
+    border-radius: var(--bb-radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .bb-product:hover {
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+  }
+
+  .bb-product.is-selected {
+    border-color: var(--bb-accent);
+    box-shadow: 0 0 0 1px var(--bb-accent), 0 8px 22px rgba(15, 23, 42, 0.07);
+  }
+
+  .bb-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    background-color: var(--bb-accent);
+    color: var(--bb-accent-text);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    border-radius: 9999px;
+    padding: 4px 10px;
+  }
+
+  .bb-product-media {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: calc(var(--bb-radius) - 4px);
+    overflow: hidden;
+    background-color: #f4f4f5;
+  }
+
+  .bb-product-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .bb-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    text-align: center;
+  }
+
+  .bb-product-title {
+    font-family: var(--font-heading-family, inherit);
+    color: var(--bb-ink);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .bb-price {
+    margin: 0;
+    color: var(--bb-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bb-variant-select {
+    width: 100%;
+    padding: 7px 28px 7px 10px;
+    border: 1px solid var(--bb-border);
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--bb-ink);
+    font-size: 0.8rem;
+    font-family: inherit;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%23555555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+  }
+
+  .bb-card-actions {
+    margin-top: auto;
+    padding-top: 4px;
+  }
+
+  .bb-btn {
+    background-color: var(--bb-accent);
+    color: var(--bb-accent-text);
+    border: 1px solid var(--bb-accent);
+    border-radius: 9999px;
+    padding: 11px 16px;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    transition: opacity 0.18s ease, transform 0.15s ease;
+  }
+
+  .bb-btn:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+
+  .bb-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .bb-btn[disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .bb-btn--add {
+    background-color: transparent;
+    color: var(--bb-accent);
+    border: 1px solid var(--bb-border);
+  }
+
+  .bb-btn--add:hover:not(:disabled) {
+    border-color: var(--bb-accent);
+    background-color: rgba(0, 0, 0, 0.02);
+  }
+
+  .bb-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--bb-accent);
+    color: var(--bb-accent-text);
+    border-radius: 9999px;
+    padding: 4px;
+  }
+
+  .bb-stepper[hidden] {
+    display: none;
+  }
+
+  .bb-step-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.18);
+    color: var(--bb-accent-text);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .bb-step-btn:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  .bb-step-qty {
+    font-size: 0.9rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bb-panel {
+    position: sticky;
+    top: 24px;
+    background-color: var(--bb-card);
+    border: 1px solid var(--bb-border);
+    border-radius: calc(var(--bb-radius) + 4px);
+    padding: 26px;
+    display: grid;
+    gap: 22px;
+    box-shadow: 0 12px 34px rgba(15, 23, 42, 0.07);
+  }
+
+  .bb-step {
+    display: grid;
+    gap: 12px;
+  }
+
+  .bb-step-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .bb-step-title {
+    font-family: var(--font-heading-family, inherit);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .bb-num {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background-color: var(--bb-accent);
+    color: var(--bb-accent-text);
+    font-size: 0.82rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .bb-count-badge {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--bb-accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bb-sizes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .bb-size {
+    position: relative;
+  }
+
+  .bb-pill {
+    width: 100%;
+    border: 1px solid var(--bb-border);
+    background-color: transparent;
+    color: var(--bb-ink);
+    border-radius: 10px;
+    padding: 11px 8px;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .bb-pill[aria-pressed="true"] {
+    background-color: var(--bb-accent);
+    border-color: var(--bb-accent);
+    color: var(--bb-accent-text);
+  }
+
+  .bb-tag {
+    position: absolute;
+    top: -9px;
+    right: 6px;
+    background-color: var(--bb-accent);
+    color: var(--bb-accent-text);
+    font-size: 0.65rem;
+    font-weight: 700;
+    border-radius: 9999px;
+    padding: 2px 7px;
+    line-height: 1.3;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  }
+
+  .bb-size-note {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--bb-muted);
+    min-height: 1.2em;
+  }
+
+  .bb-meter-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 9999px;
+    background-color: rgba(128, 128, 128, 0.16);
+    overflow: hidden;
+  }
+
+  .bb-meter-fill {
+    display: block !important;
+    height: 100%;
+    width: 0;
+    font-size: 0;
+    line-height: 0;
+    background-color: var(--bb-accent);
+    border-radius: 9999px;
+    transition: width 0.25s ease;
+  }
+
+  .bb-slots {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .bb-slot {
+    aspect-ratio: 1 / 1;
+    border: 1.5px dashed var(--bb-border);
+    border-radius: 10px;
+    background: transparent;
+    display: grid;
+    place-items: center;
+    color: var(--bb-muted);
+    font: inherit;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 4px;
+    overflow: hidden;
+  }
+
+  .bb-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+    display: block;
+  }
+
+  .bb-slot[data-filled="true"] {
+    border-style: solid;
+    border-color: var(--bb-accent);
+  }
+
+  .bb-slot[hidden] {
+    display: none;
+  }
+
+  .bb-more {
+    background: none;
+    border: 0;
+    color: var(--bb-accent);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+    justify-self: center;
+    padding: 2px 6px;
+  }
+
+  .bb-freq {
+    display: grid;
+    gap: 8px;
+  }
+
+  .bb-opt {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--bb-border);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .bb-opt-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bb-opt input {
+    accent-color: var(--bb-accent);
+    width: 16px;
+    height: 16px;
+    margin: 0;
+  }
+
+  .bb-opt-price {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .bb-opt-price s {
+    opacity: 0.55;
+    font-weight: 400;
+    margin-left: 4px;
+  }
+
+  .bb-summary {
+    border-top: 1px solid var(--bb-border);
+    padding-top: 16px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .bb-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: var(--bb-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bb-total {
+    color: var(--bb-ink);
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .bb-message {
+    min-height: 1.1em;
+    font-size: 0.84rem;
+    margin: 0;
+    color: var(--bb-accent);
+  }
+
+  .bb-extra {
+    margin-top: 56px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 36px;
+    align-items: center;
+  }
+
+  .bb-extra-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: calc(var(--bb-radius) + 4px);
+    object-fit: cover;
+    aspect-ratio: 4 / 3;
+  }
+
+  .bb-extra-text {
+    color: var(--bb-muted);
+    font-size: 0.98rem;
+    line-height: 1.65;
+  }
+
+  .bb-mobile-bar {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .bb-section {
+      padding: 28px 14px 104px;
+    }
+
+    .bb-header {
+      margin-bottom: 24px;
+    }
+
+    .bb-layout {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .bb-mobile-steps {
+      display: grid;
+      gap: 12px;
+      background-color: var(--bb-card);
+      border: 1px solid var(--bb-border);
+      border-radius: var(--bb-radius);
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .bb-step-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .bb-step--desktop-sizes {
+      display: none;
+    }
+
+    .bb-grid--mob-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .bb-grid--mob-1 {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .bb-grid--mob-2 .bb-product {
+      padding: 10px;
+      gap: 8px;
+    }
+
+    .bb-grid--mob-2 .bb-product-title {
+      font-size: 0.84rem;
+    }
+
+    .bb-grid--mob-2 .bb-price {
+      font-size: 0.82rem;
+    }
+
+    .bb-grid--mob-2 .bb-btn {
+      padding: 9px 10px;
+      font-size: 0.78rem;
+    }
+
+    .bb-panel {
+      position: static;
+      padding: 18px 16px;
+    }
+
+    .bb-slots {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .bb-extra {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-top: 32px;
+    }
+
+    .bb-mobile-bar {
+      display: block;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 90;
+      background-color: var(--bb-card);
+      border-top: 1px solid var(--bb-border);
+      box-shadow: 0 -8px 26px rgba(15, 23, 42, 0.12);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .bb-mobile-bar-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background-color: rgba(128, 128, 128, 0.16);
+    }
+
+    .bb-mobile-bar-fill {
+      display: block !important;
+      height: 100%;
+      width: 0;
+      font-size: 0;
+      line-height: 0;
+      background-color: var(--bb-accent);
+      transition: width 0.25s ease;
+    }
+
+    .bb-mobile-bar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .bb-mobile-bar-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .bb-mobile-bar-count {
+      font-size: 0.76rem;
+      color: var(--bb-muted);
+      font-weight: 600;
+    }
+
+    .bb-mobile-bar-total {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--bb-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bb-mobile-bar-btn {
+      width: auto;
+      padding: 11px 18px;
+      font-size: 0.84rem;
+      flex-shrink: 0;
+    }
+  }
+{% endstylesheet %}
+
+<script>
+  (function() {
+    function initKitBuilder(root) {
+      if (!root || root.dataset.bbInit === 'true') return;
+      root.dataset.bbInit = 'true';
+
+      const cards = Array.from(root.querySelectorAll('[data-bb-card]'));
+      const sizeButtons = Array.from(root.querySelectorAll('[data-bb-size]'));
+      const slotsEl = root.querySelector('[data-bb-slots]');
+      const moreBtn = root.querySelector('[data-bb-more]');
+      const meter = root.querySelector('[data-bb-meter]');
+      const mobileMeter = root.querySelector('[data-bb-mobile-meter]'); const mobileBar = root.querySelector('[data-bb-mobile-bar]'); if (mobileBar && 'IntersectionObserver' in window) { mobileBar.style.display = 'none'; new IntersectionObserver((entries) => { entries.forEach((entry) => { mobileBar.style.display = entry.isIntersecting ? '' : 'none'; }); }, { rootMargin: '120px 0px' }).observe(root); }
+      const countEl = root.querySelector('[data-bb-count]');
+      const mobileCountEl = root.querySelector('[data-bb-mobile-count]');
+      const addBtn = root.querySelector('[data-bb-add]');
+      const mobileAddBtn = root.querySelector('[data-bb-add-mobile]');
+      const msg = root.querySelector('[data-bb-message]');
+      const noteEl = root.querySelector('[data-bb-size-note]');
+      const subtotalEl = root.querySelector('[data-bb-subtotal]');
+      const discountEl = root.querySelector('[data-bb-discount]');
+      const totalEl = root.querySelector('[data-bb-total]');
+      const mobileTotalEl = root.querySelector('[data-bb-mobile-total]');
+      const onceEl = root.querySelector('[data-bb-once]');
+      const subEl = root.querySelector('[data-bb-sub]');
+      const subLabelEl = root.querySelector('[data-bb-sub-label]');
+      const defaultSubPercent = parseFloat(root.getAttribute('data-sub-discount')) || 0;
+      const SLOT_PREVIEW = 4;
+
+      const initial = sizeButtons.find(function(b) { return b.getAttribute('aria-pressed') === 'true'; }) || sizeButtons[0];
+      const state = {
+        size: initial ? parseInt(initial.getAttribute('data-bb-size'), 10) : 6,
+        discount: initial ? (parseFloat(initial.getAttribute('data-discount')) || 0) : 0,
+        selected: [],
+        sub: !!root.querySelector('input[name$="-freq"][value="sub"]:checked'),
+        showAll: false
+      };
+
+      function money(cents) {
+        return 'R$ ' + (cents / 100).toFixed(2).replace('.', ',');
+      }
+
+      function cardById(id) {
+        return cards.find(function(c) { return c.getAttribute('data-id') === String(id); });
+      }
+
+      function selectedCards() {
+        return state.selected.map(function(id) { return cardById(id); }).filter(Boolean);
+      }
+
+      function itemSubPercent(c) {
+        if (!c) return 0;
+        const planId = c.getAttribute('data-plan-id');
+        if (!planId) return 0;
+        const pct = parseFloat(c.getAttribute('data-plan-pct'));
+        return (isNaN(pct) || pct <= 0) ? defaultSubPercent : pct;
+      }
+
+      function subPercent(list) {
+        const withPlan = list.find(function(c) { return !!c.getAttribute('data-plan-id'); });
+        if (!withPlan) return defaultSubPercent;
+        return itemSubPercent(withPlan);
+      }
+
+      function setMessage(text) {
+        if (msg) msg.textContent = text || '';
+      }
+
+      function render() {
+        const list = selectedCards();
+        const subtotal = list.reduce(function(sum, c) { return sum + parseInt(c.getAttribute('data-price'), 10); }, 0);
+        const kitDiscount = Math.floor(subtotal * state.discount / 100);
+        const afterKit = subtotal - kitDiscount;
+        const sp = subPercent(list);
+        const subBase = list.reduce(function(sum, c) {
+          const p = parseInt(c.getAttribute('data-price'), 10);
+          const itemPct = itemSubPercent(c);
+          return sum + Math.round(p * (1 - itemPct / 100));
+        }, 0);
+        const subAmount = subBase - Math.floor(subBase * state.discount / 100);
+        const total = state.sub ? subAmount : afterKit;
+        const full = list.length === state.size;
+        const pctWidth = Math.min(100, (list.length / state.size) * 100) + '%';
+
+        if (slotsEl) {
+          let slotsHtml = '';
+          for (let i = 0; i < state.size; i++) {
+            const c = list[i];
+            const hidden = !state.showAll && i >= SLOT_PREVIEW ? ' hidden' : '';
+            if (c) {
+              slotsHtml += '<button type="button" class="bb-slot" data-bb-remove="' + i + '" data-filled="true" aria-label="Remover ' + c.getAttribute('data-title') + '"' + hidden + '><img src="' + c.getAttribute('data-image') + '" alt=""></button>';
+            } else {
+              slotsHtml += '<button type="button" class="bb-slot" data-filled="false" aria-label="Espaço vazio"' + hidden + '>+</button>';
+            }
+          }
+          slotsEl.innerHTML = slotsHtml;
+        }
+
+        if (moreBtn) {
+          moreBtn.hidden = state.size <= SLOT_PREVIEW;
+          moreBtn.textContent = state.showAll ? 'Mostrar menos' : 'Mostrar todos';
+        }
+
+        if (meter) meter.style.width = pctWidth;
+        if (mobileMeter) mobileMeter.style.width = pctWidth;
+        if (countEl) countEl.textContent = list.length + '/' + state.size;
+        if (mobileCountEl) mobileCountEl.textContent = list.length + '/' + state.size + ' itens';
+
+        if (onceEl) onceEl.innerHTML = money(afterKit) + (kitDiscount ? ' <s>' + money(subtotal) + '</s>' : '');
+        if (subEl) subEl.innerHTML = money(subAmount) + (subtotal ? ' <s>' + money(subtotal) + '</s>' : '');
+        if (subLabelEl) subLabelEl.textContent = 'Assinatura mensal −' + sp + '%, cancele quando quiser';
+
+        if (subtotalEl) subtotalEl.textContent = money(subtotal);
+        if (discountEl) discountEl.textContent = (subtotal - total) ? '-' + money(subtotal - total) : '-';
+        if (totalEl) totalEl.textContent = money(total);
+        if (mobileTotalEl) mobileTotalEl.textContent = money(total);
+
+        const qtyCounts = {};
+        state.selected.forEach(function(id) {
+          qtyCounts[id] = (qtyCounts[id] || 0) + 1;
+        });
+
+        cards.forEach(function(c) {
+          const id = c.getAttribute('data-id');
+          const qty = qtyCounts[id] || 0;
+          const addCardBtn = c.querySelector('.bb-btn--add');
+          const stepper = c.querySelector('[data-bb-stepper]');
+          const qtyEl = c.querySelector('[data-bb-card-qty]');
+
+          c.classList.toggle('is-selected', qty > 0);
+          if (qty > 0) {
+            if (addCardBtn) addCardBtn.hidden = true;
+            if (stepper) stepper.hidden = false;
+            if (qtyEl) qtyEl.textContent = String(qty);
+          } else {
+            if (addCardBtn) addCardBtn.hidden = false;
+            if (stepper) stepper.hidden = true;
+          }
+        });
+
+        const ctaText = full
+          ? (addBtn ? addBtn.getAttribute('data-label') : 'Adicionar kit')
+          : 'Escolha ' + (state.size - list.length) + ' item(ns)';
+
+        [addBtn, mobileAddBtn].forEach(function(btn) {
+          if (!btn) return;
+          btn.disabled = !full;
+          btn.textContent = ctaText;
+        });
+      }
+
+      function addOne(id) {
+        if (state.selected.length >= state.size) {
+          setMessage('Seu kit está cheio. Remova um item para trocar.');
+          return;
+        }
+        state.selected.push(String(id));
+        setMessage('');
+        render();
+      }
+
+      function removeOne(id) {
+        const idx = state.selected.lastIndexOf(String(id));
+        if (idx !== -1) {
+          state.selected.splice(idx, 1);
+          setMessage('');
+          render();
+        }
+      }
+
+      function removeAt(index) {
+        if (index >= 0 && index < state.selected.length) {
+          state.selected.splice(index, 1);
+          setMessage('');
+          render();
+        }
+      }
+
+      function setSize(btn) {
+        const newSize = parseInt(btn.getAttribute('data-bb-size'), 10);
+        state.size = newSize;
+        state.discount = parseFloat(btn.getAttribute('data-discount')) || 0;
+        if (state.selected.length > state.size) {
+          state.selected = state.selected.slice(0, state.size);
+        }
+        sizeButtons.forEach(function(b) {
+          const same = b.getAttribute('data-bb-size') === String(newSize);
+          b.setAttribute('aria-pressed', same ? 'true' : 'false');
+        });
+        if (noteEl) noteEl.textContent = btn.getAttribute('data-note') || '';
+        setMessage('');
+        render();
+      }
+
+      function addKit() {
+        const grouped = {};
+        state.selected.forEach(function(id) {
+          grouped[id] = (grouped[id] || 0) + 1;
+        });
+
+        const items = Object.keys(grouped).map(function(id) {
+          const c = cardById(id);
+          const item = { id: parseInt(id, 10), quantity: grouped[id] };
+          const planId = c ? c.getAttribute('data-plan-id') : '';
+          if (state.sub && planId) item.selling_plan = parseInt(planId, 10);
+          return item;
+        });
+
+        [addBtn, mobileAddBtn].forEach(function(btn) {
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Adicionando...';
+          }
+        });
+
+        const cartAddUrl = root.dataset.cartAddUrl || '/cart/add.js';
+        const rootUrl = root.dataset.rootUrl || '/';
+
+        fetch(cartAddUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ items: items })
+        })
+        .then(function(res) {
+          if (!res.ok) throw new Error('Falha ao adicionar kit');
+          return res.json();
+        })
+        .then(function() {
+          setMessage('Kit adicionado ao carrinho ✓');
+          fetch(rootUrl + '?sections=cart-icon-bubble,cart-drawer')
+            .then(function(r) { return r.json(); })
+            .then(function(sections) {
+              if (!sections) return;
+              const bubble = document.getElementById('cart-icon-bubble');
+              if (bubble && sections['cart-icon-bubble']) {
+                const doc = new DOMParser().parseFromString(sections['cart-icon-bubble'], 'text/html');
+                const next = doc.getElementById('cart-icon-bubble');
+                if (next) bubble.innerHTML = next.innerHTML;
+              }
+              const drawer = document.querySelector('cart-drawer');
+              if (drawer && sections['cart-drawer']) {
+                const wasEmpty = drawer.classList.contains('is-empty');
+                const doc = new DOMParser().parseFromString(sections['cart-drawer'], 'text/html');
+                const nextInner = doc.querySelector('#CartDrawer');
+                const curInner = drawer.querySelector('#CartDrawer');
+                if (nextInner && curInner) {
+                  curInner.innerHTML = nextInner.innerHTML;
+                  if (wasEmpty) drawer.classList.remove('is-empty');
+                }
+              }
+            })
+            .catch(function() {});
+
+          [addBtn, mobileAddBtn].forEach(function(btn) {
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = 'Kit adicionado ✓';
+            }
+          });
+        })
+        .catch(function() {
+          setMessage('Não foi possível adicionar o kit. Tente novamente.');
+          render();
+        });
+      }
+
+      root.addEventListener('change', function(e) {
+        const select = e.target.closest('[data-bb-variant]');
+        if (select) {
+          const card = select.closest('[data-bb-card]');
+          if (!card) return;
+          const oldId = card.getAttribute('data-id');
+          const opt = select.options[select.selectedIndex];
+          const newId = opt.value;
+          const newPrice = opt.getAttribute('data-price');
+          const newPriceFormatted = opt.getAttribute('data-price-formatted');
+          const newImage = opt.getAttribute('data-image');
+
+          card.setAttribute('data-id', newId);
+          if (newPrice) card.setAttribute('data-price', newPrice);
+          if (newImage) card.setAttribute('data-image', newImage);
+
+          const priceEl = card.querySelector('[data-bb-card-price]');
+          if (priceEl && newPriceFormatted) priceEl.textContent = newPriceFormatted;
+
+          state.selected = state.selected.map(function(id) {
+            return id === oldId ? newId : id;
+          });
+          render();
+          return;
+        }
+
+        const radio = e.target.closest('input[name$="-freq"]');
+        if (radio) {
+          state.sub = radio.value === 'sub';
+          setMessage('');
+          render();
+        }
+      });
+
+      root.addEventListener('click', function(e) {
+        const inc = e.target.closest('[data-bb-inc]');
+        if (inc) {
+          const card = inc.closest('[data-bb-card]');
+          if (card) addOne(card.getAttribute('data-id'));
+          return;
+        }
+
+        const dec = e.target.closest('[data-bb-dec]');
+        if (dec) {
+          const card = dec.closest('[data-bb-card]');
+          if (card) removeOne(card.getAttribute('data-id'));
+          return;
+        }
+
+        const size = e.target.closest('[data-bb-size]');
+        if (size) {
+          setSize(size);
+          return;
+        }
+
+        const removeSlot = e.target.closest('[data-bb-remove]');
+        if (removeSlot) {
+          removeAt(parseInt(removeSlot.getAttribute('data-bb-remove'), 10));
+          return;
+        }
+
+        if (e.target.closest('[data-bb-more]')) {
+          state.showAll = !state.showAll;
+          render();
+          return;
+        }
+
+        if ((e.target.closest('[data-bb-add]') && addBtn && !addBtn.disabled) ||
+            (e.target.closest('[data-bb-add-mobile]') && mobileAddBtn && !mobileAddBtn.disabled)) {
+          addKit();
+        }
+      });
+
+      render();
+    }
+
+    document.querySelectorAll('[data-bb-root]').forEach(initKitBuilder);
+
+    document.addEventListener('shopify:section:load', function(e) {
+      const root = e.target.querySelector('[data-bb-root]');
+      if (root) initKitBuilder(root);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Montador de Kit v4",
+  "tag": "section",
+  "class": "section-kit-builder-v4",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Cabeçalho"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Título",
+      "default": "Monte seu Kit"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Subtítulo",
+      "default": "<p>Escolha o tamanho ideal, selecione seus produtos favoritos e ganhe desconto progressivo.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Tamanhos e Descontos do Kit"
+    },
+    {
+      "type": "text",
+      "id": "step_1_title",
+      "label": "Título do Passo 1",
+      "default": "Escolha o tamanho"
+    },
+    {
+      "type": "range",
+      "id": "size_1_qty",
+      "label": "Quantidade Opção 1",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "size_1_discount",
+      "label": "Desconto Opção 1 (%)",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "%",
+      "default": 10
+    },
+    {
+      "type": "text",
+      "id": "size_1_note",
+      "label": "Nota Opção 1",
+      "default": "Ideal para começar sua rotina."
+    },
+    {
+      "type": "range",
+      "id": "size_2_qty",
+      "label": "Quantidade Opção 2 (padrão)",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "size_2_discount",
+      "label": "Desconto Opção 2 (%)",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "%",
+      "default": 15
+    },
+    {
+      "type": "text",
+      "id": "size_2_note",
+      "label": "Nota Opção 2",
+      "default": "Mais popular — melhor custo-benefício."
+    },
+    {
+      "type": "range",
+      "id": "size_3_qty",
+      "label": "Quantidade Opção 3",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "size_3_discount",
+      "label": "Desconto Opção 3 (%)",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "%",
+      "default": 20
+    },
+    {
+      "type": "text",
+      "id": "size_3_note",
+      "label": "Nota Opção 3",
+      "default": "Desconto máximo para estoque completo."
+    },
+    {
+      "type": "header",
+      "content": "Passos 2, 3 e Botão"
+    },
+    {
+      "type": "text",
+      "id": "step_2_title",
+      "label": "Título do Passo 2",
+      "default": "Monte seu kit"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_subscription",
+      "label": "Exibir opção de assinatura (Passo 3)",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "step_3_title",
+      "label": "Título do Passo 3",
+      "default": "Frequência"
+    },
+    {
+      "type": "range",
+      "id": "subscription_discount",
+      "label": "Desconto padrão de assinatura (%)",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "%",
+      "default": 10
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Texto do botão final",
+      "default": "Adicionar kit ao carrinho"
+    },
+    {
+      "type": "header",
+      "content": "Mobile e Conteúdo Extra"
+    },
+    {
+      "type": "select",
+      "id": "mobile_columns",
+      "label": "Colunas de produtos no mobile",
+      "default": "2",
+      "options": [
+        { "value": "2", "label": "2 colunas compactas" },
+        { "value": "1", "label": "1 coluna" }
+      ]
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Imagem extra (abaixo do montador)"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Texto alternativo da imagem"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Descrição extra (abaixo do montador)"
+    },
+    {
+      "type": "header",
+      "content": "Cores e Espaçamento"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Fundo da seção",
+      "default": "#f8fafc"
+    },
+    {
+      "type": "color",
+      "id": "card_color",
+      "label": "Fundo dos cartões e painel",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "ink_color",
+      "label": "Cor principal do texto",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Cor secundária do texto",
+      "default": "#555555"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Cor das bordas sutis",
+      "default": "#e5e7eb"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Cor de destaque (botões e barra)",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "accent_text_color",
+      "label": "Texto sobre a cor de destaque",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Arredondamento dos cartões",
+      "min": 0,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Espaçamento superior",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Espaçamento inferior",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Produto do Kit",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Produto"
+        },
+        {
+          "type": "checkbox",
+          "id": "best_seller",
+          "label": "Exibir selo 'Mais vendido'",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Montador de Kit v4"
+    }
+  ]
+}
+{% endschema %}

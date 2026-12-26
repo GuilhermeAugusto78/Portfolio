@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seções Customizadas Shopify — Guilherme Augusto</title>
+  <meta name="theme-color" content="#07080C">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    .sp-wrap { max-width: 1120px; margin-inline: auto; padding: 40px 20px 96px; }
+    .sp-hero { margin-bottom: 32px; }
+    .sp-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .sp-badges span {
+      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03); font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);
+    }
+    .sp-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .sp-tab {
+      padding: 10px 16px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-muted); font-weight: 500; font-size: 0.9rem;
+      transition: all 0.25s ease;
+    }
+    .sp-tab:hover { border-color: var(--border-hover); color: var(--text); }
+    .sp-tab.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .sp-panel[hidden] { display: none; }
+
+    /* Simulador claro dentro da moldura escura */
+    .kit-shell {
+      background: #FBF8F4; color: #18181B; border-radius: 18px; padding: 24px;
+      border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .kit-head { text-align: center; margin-bottom: 22px; }
+    .kit-head h2 { font-family: var(--font-display); font-size: 1.55rem; color: #111; margin-bottom: 4px; }
+    .kit-head p { font-size: 0.9rem; color: #52525B; }
+    .kit-layout { display: grid; grid-template-columns: 1fr; gap: 22px; align-items: start; }
+    @media (min-width: 900px) {
+      .kit-layout { grid-template-columns: 1.45fr 0.95fr; }
+    }
+    .kit-products { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+    .kit-item {
+      background: #fff; border: 1.5px solid #E4E4E7; border-radius: 12px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kit-item.in-kit { border-color: #18181B; box-shadow: 0 6px 16px rgba(0,0,0,0.06); }
+    .kit-swatch {
+      height: 76px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; color: rgba(0,0,0,0.65);
+    }
+    .kit-item h3 { font-size: 0.86rem; font-weight: 600; color: #18181B; line-height: 1.3; }
+    .kit-price { font-size: 0.84rem; font-weight: 700; color: #3F3F46; margin-top: auto; }
+    .kit-add-btn {
+      width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #D4D4D8;
+      background: #fff; color: #18181B; font-size: 0.8rem; font-weight: 600;
+    }
+    .kit-add-btn:hover { background: #18181B; color: #fff; border-color: #18181B; }
+    .kit-qty {
+      display: flex; align-items: center; justify-content: space-between;
+      border-radius: 8px; background: #18181B; color: #fff; padding: 4px 8px; font-size: 0.84rem; font-weight: 600;
+    }
+    .kit-qty button { width: 26px; height: 26px; border-radius: 6px; color: #fff; }
+    .kit-qty button:hover { background: rgba(255,255,255,0.16); }
+
+    .kit-summary {
+      background: #fff; border: 1.5px solid #E4E4E7; border-radius: 14px; padding: 18px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .kit-step-title { font-size: 0.82rem; font-weight: 700; color: #18181B; margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .kit-sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kit-size-btn {
+      padding: 8px 6px; border-radius: 8px; border: 1.5px solid #E4E4E7; background: #FAFAFA;
+      font-size: 0.78rem; font-weight: 600; color: #3F3F46; text-align: center;
+    }
+    .kit-size-btn small { display: block; font-size: 0.68rem; color: #16A34A; }
+    .kit-size-btn.is-selected { background: #18181B; border-color: #18181B; color: #fff; }
+    .kit-size-btn.is-selected small { color: #86EFAC; }
+    .kit-progress-bar { height: 7px; border-radius: 99px; background: #E4E4E7; overflow: hidden; margin-top: 6px; }
+    .kit-progress-fill { height: 100%; background: #18181B; width: 0%; transition: width 0.25s ease; }
+
+    .kit-freq { display: flex; flex-direction: column; gap: 8px; }
+    .kit-freq label {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px; border-radius: 9px; border: 1.5px solid #E4E4E7; cursor: pointer; font-size: 0.82rem;
+    }
+    .kit-freq label.is-selected { border-color: #18181B; background: #F4F4F5; }
+    .kit-totals { border-top: 1px solid #E4E4E7; padding-top: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 0.84rem; }
+    .kit-row { display: flex; justify-content: space-between; color: #52525B; }
+    .kit-row.discount { color: #16A34A; font-weight: 600; }
+    .kit-row.total { font-size: 1.05rem; font-weight: 700; color: #111; padding-top: 4px; }
+    .kit-cta {
+      width: 100%; padding: 12px; border-radius: 999px; background: #18181B; color: #fff;
+      font-weight: 600; font-size: 0.9rem; transition: opacity 0.2s ease;
+    }
+    .kit-cta:disabled { opacity: 0.45; cursor: not-allowed; }
+    .kit-toast { font-size: 0.8rem; color: #15803D; font-weight: 600; text-align: center; min-height: 1.2em; }
+
+    /* Hotspots interativos */
+    .hotspot-stage {
+      position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
+      background: #141418;
+    }
+    .hotspot-stage img { width: 100%; height: auto; display: block; }
+    .hs-pin {
+      position: absolute; width: 32px; height: 32px; border-radius: 50%; transform: translate(-50%, -50%);
+      background: #fff; color: #111; font-weight: 700; font-size: 0.8rem; border: 2px solid #3654FF;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .hs-pin:hover, .hs-pin.is-active { transform: translate(-50%, -50%) scale(1.14); background: #3654FF; color: #fff; }
+    .hs-card {
+      margin-top: 16px; padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 14px;
+    }
+
+    /* Galeria e arquivos Liquid */
+    .gallery-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    @media (min-width: 760px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+    .gallery-card { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .gallery-card img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); }
+    .liquid-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .liquid-link {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface);
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-light);
+    }
+    .liquid-link:hover { border-color: var(--accent); background: var(--surface-2); }
+  </style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-noise" aria-hidden="true"></div>
+
+  <main class="sp-wrap">
+    <header class="sp-hero">
+      <p class="section-label" data-i18n="eyebrow">Shopify Liquid · Online Store 2.0</p>
+      <h1 class="section-title" data-i18n="title">Seções Customizadas Shopify</h1>
+      <p class="section-subtitle" data-i18n="subtitle">
+        Pacote de 4 seções e 1 snippet em Shopify Liquid criados para aumentar conversão (Montador de Kits, Hotspots Interativos, Benefícios e Barra Flutuante). Teste abaixo a demonstração interativa em HTML/CSS/JS ou explore as capturas reais e arquivos <code>.liquid</code>.
+      </p>
+      <div class="sp-badges">
+        <span>sections/montador-kit-v4.liquid</span>
+        <span>sections/image-hotspots.liquid</span>
+        <span>sections/benefits-features.liquid</span>
+        <span>sections/sticky-add-to-cart.liquid</span>
+        <span>snippets/selling-plans.liquid</span>
+      </div>
+    </header>
+
+    <div class="sp-tabs" role="tablist" aria-label="Modos de visualização">
+      <button class="sp-tab is-active" type="button" role="tab" aria-selected="true" data-tab="kit" data-i18n="tab_kit">1. Demo: Montador de Kits</button>
+      <button class="sp-tab" type="button" role="tab" aria-selected="false" data-tab="hotspots" data-i18n="tab_hotspots">2. Demo: Hotspots Interativos</button>
+      <button class="sp-tab" type="button" role="tab" aria-selected="false" data-tab="gallery" data-i18n="tab_gallery">3. Capturas &amp; Arquivos Liquid</button>
+    </div>
+
+    <!-- Painel 1: Montador de Kits interativo -->
+    <section class="sp-panel" id="panel-kit" role="tabpanel">
+      <div class="kit-shell">
+        <div class="kit-head">
+          <h2>Monte seu Kit</h2>
+          <p>Combine seus produtos favoritos e ganhe descontos progressivos em tempo real.</p>
+        </div>
+        <div class="kit-layout">
+          <div class="kit-products" id="kit-products"></div>
+
+          <aside class="kit-summary">
+            <div>
+              <div class="kit-step-title"><span>1. Escolha o tamanho do kit</span></div>
+              <div class="kit-sizes" id="kit-sizes">
+                <button type="button" class="kit-size-btn" data-size="2" data-discount="0.05">2 itens<small>5% OFF</small></button>
+                <button type="button" class="kit-size-btn is-selected" data-size="4" data-discount="0.10">4 itens<small>10% OFF</small></button>
+                <button type="button" class="kit-size-btn" data-size="6" data-discount="0.15">6 itens<small>15% OFF</small></button>
+              </div>
+            </div>
+
+            <div>
+              <div class="kit-step-title"><span>2. Progresso do kit</span><span id="kit-count-label">0 / 4 itens</span></div>
+              <div class="kit-progress-bar"><div class="kit-progress-fill" id="kit-progress-fill"></div></div>
+            </div>
+
+            <div>
+              <div class="kit-step-title"><span>3. Frequência</span></div>
+              <div class="kit-freq" id="kit-freq">
+                <label class="is-selected">
+                  <span><input type="radio" name="freq" value="once" checked> Compra única</span>
+                  <span>Padrão</span>
+                </label>
+                <label>
+                  <span><input type="radio" name="freq" value="sub"> Assinatura mensal</span>
+                  <strong style="color:#16A34A;">−10%</strong>
+                </label>
+              </div>
+            </div>
+
+            <div class="kit-totals">
+              <div class="kit-row"><span>Subtotal</span><span id="kit-subtotal">R$ 0,00</span></div>
+              <div class="kit-row discount"><span>Desconto do kit + plano</span><span id="kit-discount">− R$ 0,00</span></div>
+              <div class="kit-row total"><span>Total</span><span id="kit-total">R$ 0,00</span></div>
+            </div>
+
+            <button type="button" class="kit-cta" id="kit-cta" disabled>Adicione 4 itens para concluir</button>
+            <p class="kit-toast" id="kit-toast" role="status"></p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Painel 2: Hotspots interativos -->
+    <section class="sp-panel" id="panel-hotspots" role="tabpanel" hidden>
+      <div class="hotspot-stage">
+        <img src="assets/hotspots.png" alt="Seção de imagem interativa com hotspots da loja Shopify" width="1200" height="800">
+        <button type="button" class="hs-pin is-active" style="left: 39%; top: 53%;" data-hs="0" aria-label="Ver Sérum Facial Lumé">1</button>
+        <button type="button" class="hs-pin" style="left: 48%; top: 61%;" data-hs="1" aria-label="Ver Base Líquida Luna Glow">2</button>
+        <button type="button" class="hs-pin" style="left: 55%; top: 44%;" data-hs="2" aria-label="Ver Óleo Reparador Lumé">3</button>
+        <button type="button" class="hs-pin" style="left: 62%; top: 68%;" data-hs="3" aria-label="Ver Batom Cremoso Luna Rouge">4</button>
+      </div>
+      <div class="glass hs-card" id="hs-card">
+        <div>
+          <span class="project-eyebrow" id="hs-tag">Ponto 1 · Skincare</span>
+          <h3 class="project-title" id="hs-title" style="margin-bottom:4px;">Sérum Facial Concentrado Lumé</h3>
+          <p class="project-desc" id="hs-desc" style="margin-bottom:0;">Hidratação profunda com ativos botânicos e acabamento leve.</p>
+        </div>
+        <strong style="font-family:var(--font-display);font-size:1.35rem;color:var(--accent-light);" id="hs-price">R$ 79,90</strong>
+      </div>
+    </section>
+
+    <!-- Painel 3: Capturas reais & arquivos .liquid -->
+    <section class="sp-panel" id="panel-gallery" role="tabpanel" hidden>
+      <div class="gallery-grid">
+        <article class="glass gallery-card">
+          <img src="assets/montador-kits.png" alt="Captura real do Montador de Kits na Shopify" loading="lazy">
+          <strong style="font-family:var(--font-display);">1. Montador de Kits (montador-kit-v4.liquid)</strong>
+        </article>
+        <article class="glass gallery-card">
+          <img src="assets/hotspots.png" alt="Captura real da seção Image Hotspots na Shopify" loading="lazy">
+          <strong style="font-family:var(--font-display);">2. Imagem com Hotspots (image-hotspots.liquid)</strong>
+        </article>
+        <article class="glass gallery-card">
+          <img src="assets/beneficios.png" alt="Captura real da grade de benefícios na Shopify" loading="lazy">
+          <strong style="font-family:var(--font-display);">3. Grade de Benefícios (benefits-features.liquid)</strong>
+        </article>
+        <article class="glass gallery-card">
+          <img src="assets/barra-flutuante.png" alt="Captura real da barra flutuante de compra na Shopify" loading="lazy">
+          <strong style="font-family:var(--font-display);">4. Barra Flutuante (sticky-add-to-cart.liquid)</strong>
+        </article>
+      </div>
+
+      <div class="liquid-list">
+        <a class="liquid-link" href="sections/montador-kit-v4.liquid" target="_blank">sections/montador-kit-v4.liquid</a>
+        <a class="liquid-link" href="sections/image-hotspots.liquid" target="_blank">sections/image-hotspots.liquid</a>
+        <a class="liquid-link" href="sections/benefits-features.liquid" target="_blank">sections/benefits-features.liquid</a>
+        <a class="liquid-link" href="sections/sticky-add-to-cart.liquid" target="_blank">sections/sticky-add-to-cart.liquid</a>
+        <a class="liquid-link" href="snippets/selling-plans.liquid" target="_blank">snippets/selling-plans.liquid</a>
+      </div>
+    </section>
+  </main>
+
+  <a href="../../index.html#projetos" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:999;padding:8px 16px;border-radius:999px;background:#07080C;color:#E8EAF2;border:1px solid rgba(54,84,255,0.7);font:600 13px/1.2 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.35);text-decoration:none;white-space:nowrap;">&#8592; Voltar ao portf&#243;lio</a>
+
+  <script defer src="demo.js"></script>
+</body>
+</html>

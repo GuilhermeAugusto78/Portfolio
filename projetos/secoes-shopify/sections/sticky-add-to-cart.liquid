@@ -1,0 +1,832 @@
+{%- liquid
+  assign target_product = section.settings.product
+  if target_product == blank and product != blank
+    assign target_product = product
+  endif
+  if target_product == blank
+    assign target_product = collections.all.products.first
+  endif
+-%}
+
+{%- if target_product != blank or request.design_mode -%}
+  {%- liquid
+    if target_product != blank
+      assign current_variant = target_product.selected_or_first_available_variant
+      assign prod_title = target_product.title
+      assign prod_image = current_variant.featured_image | default: target_product.featured_image
+      assign prod_price = current_variant.price | money
+      assign prod_compare = blank
+      if current_variant.compare_at_price > current_variant.price
+        assign prod_compare = current_variant.compare_at_price | money
+      endif
+      assign is_available = current_variant.available
+    else
+      assign prod_title = 'Flow Harmony'
+      assign prod_price = '$999.00'
+      assign prod_compare = blank
+      assign is_available = true
+    endif
+
+    assign has_variants = false
+    if target_product != blank and target_product.has_only_default_variant == false
+      assign has_variants = true
+    endif
+  -%}
+
+  <aside
+    id="sac-bar-{{ section.id }}"
+    class="sac-bar sac-bar--{{ section.settings.position }}{% if has_variants %} sac-bar--has-variants{% endif %}{% if section.settings.scroll_threshold == 0 or request.design_mode %} is-visible{% endif %}"
+    data-section-id="{{ section.id }}"
+    data-scroll-threshold="{{ section.settings.scroll_threshold }}"
+    data-auto-hide="{{ section.settings.auto_hide_seconds }}"
+    data-design-mode="{{ request.design_mode }}"
+    data-cart-add-url="{{ routes.cart_add_url }}.js"
+    data-root-url="{{ routes.root_url }}"
+    aria-label="{{ prod_title | escape }}"
+    style="
+      --sac-bg: {{ section.settings.bar_bg_color }};
+      --sac-text: {{ section.settings.text_color }};
+      --sac-price: {{ section.settings.price_color }};
+      --sac-btn-bg: {{ section.settings.button_bg_color }};
+      --sac-btn-text: {{ section.settings.button_text_color }};
+      --sac-border: {{ section.settings.border_color }};
+      --sac-progress: {{ section.settings.progress_color }};
+      --sac-gap: {{ section.settings.content_gap }}px;
+      --sac-radius: {{ section.settings.bar_radius }}px;
+      --sac-btn-radius: {{ section.settings.button_radius }}px;
+      --sac-bottom: {{ section.settings.bottom_offset }}px;
+      --sac-max-width: {{ section.settings.max_width }}px;
+    "
+  >
+    {%- if section.settings.auto_hide_seconds > 0 -%}
+      <div class="sac-progress-track" aria-hidden="true">
+        <span class="sac-progress-fill">&nbsp;</span>
+      </div>
+    {%- endif -%}
+
+    <div class="sac-inner">
+      <div class="sac-product">
+        <div class="sac-thumb">
+          {%- if prod_image != blank -%}
+            {{
+              prod_image
+              | image_url: width: 160
+              | image_tag:
+                loading: 'lazy',
+                class: 'sac-thumb-img',
+                alt: prod_title | escape
+            }}
+          {%- else -%}
+            {{ 'product-1' | placeholder_svg_tag: 'sac-thumb-img sac-placeholder' }}
+          {%- endif -%}
+        </div>
+
+        <div class="sac-info">
+          <div class="sac-title">{{ prod_title | escape }}</div>
+          <div class="sac-prices">
+            <span class="sac-price">{{ prod_price }}</span>
+            {%- if prod_compare != blank -%}
+              <s class="sac-compare-price">{{ prod_compare }}</s>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+
+      <div class="sac-actions">
+        {%- if has_variants -%}
+          <div class="sac-variant-wrap">
+            <label for="sac-select-{{ section.id }}" class="visually-hidden">
+              Selecionar variante
+            </label>
+            <select
+              id="sac-select-{{ section.id }}"
+              class="sac-variant-select"
+              aria-label="Selecionar variante"
+            >
+              {%- for variant in target_product.variants -%}
+                <option
+                  value="{{ variant.id }}"
+                  {% if variant.id == current_variant.id %}selected="selected"{% endif %}
+                  {% unless variant.available %}data-sold-out="true"{% endunless %}
+                >
+                  {{ variant.title | escape }}{% unless variant.available %} - {{ section.settings.sold_out_label | escape }}{% endunless %}
+                </option>
+              {%- endfor -%}
+            </select>
+          </div>
+        {%- endif -%}
+
+        <button
+          type="button"
+          class="sac-submit-btn"
+          data-variant-id="{{ current_variant.id | default: '' }}"
+          data-add-label="{{ section.settings.button_label | escape }}"
+          data-added-label="{{ section.settings.added_label | escape }}"
+          data-soldout-label="{{ section.settings.sold_out_label | escape }}"
+          {% unless is_available %}disabled{% endunless %}
+        >
+          <span class="sac-btn-text">
+            {%- if is_available -%}
+              {{ section.settings.button_label | escape }}
+            {%- else -%}
+              {{ section.settings.sold_out_label | escape }}
+            {%- endif -%}
+          </span>
+        </button>
+      </div>
+    </div>
+
+    {%- if target_product != blank -%}
+      <script type="application/json" class="sac-variants-json">
+        [
+          {%- for variant in target_product.variants -%}
+            {
+              "id": {{ variant.id }},
+              "available": {{ variant.available | json }},
+              "price": {{ variant.price | money | json }},
+              "compare_at_price": {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | json }}{% else %}null{% endif %},
+              "image": {% if variant.featured_image != blank %}{{ variant.featured_image | image_url: width: 160 | json }}{% else %}null{% endif %}
+            }{% unless forloop.last %},{% endunless %}
+          {%- endfor -%}
+        ]
+      </script>
+    {%- endif -%}
+  </aside>
+{%- endif -%}
+
+{% stylesheet %}
+  .sac-bar {
+    position: fixed;
+    bottom: var(--sac-bottom);
+    z-index: 95;
+    width: fit-content;
+    max-width: min(var(--sac-max-width), calc(100vw - 32px));
+    background-color: var(--sac-bg);
+    border: 1px solid var(--sac-border);
+    border-radius: var(--sac-radius);
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.06);
+    padding: 12px 16px;
+    overflow: hidden;
+    box-sizing: border-box;
+    font-family: var(--font-body-family, inherit);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .sac-bar *,
+  .sac-bar *::before,
+  .sac-bar *::after {
+    box-sizing: border-box;
+  }
+
+  .sac-progress-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background-color: rgba(128, 128, 128, 0.2);
+    pointer-events: none;
+    z-index: 3;
+    display: block !important;
+  }
+
+  .sac-progress-fill {
+    display: block !important;
+    width: 100%;
+    height: 100%;
+    font-size: 0;
+    line-height: 0;
+    background-color: var(--sac-progress);
+    transform-origin: left center;
+    transform: scaleX(1);
+    will-change: transform;
+  }
+
+  .sac-bar--center {
+    left: 50%;
+    transform: translate(-50%, 16px);
+  }
+
+  .sac-bar--center.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+  }
+
+  .sac-bar--left {
+    left: 20px;
+    transform: translateY(16px);
+  }
+
+  .sac-bar--left.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .sac-bar--right {
+    right: 20px;
+    transform: translateY(16px);
+  }
+
+  .sac-bar--right.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .sac-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sac-gap);
+  }
+
+  .sac-product {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+
+  .sac-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: #f4f4f5;
+    flex-shrink: 0;
+  }
+
+  .sac-thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .sac-info {
+    min-width: 0;
+  }
+
+  .sac-title {
+    font-family: var(--font-heading-family, inherit);
+    color: var(--sac-text);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sac-prices {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .sac-price {
+    color: var(--sac-price);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .sac-compare-price {
+    color: var(--sac-price);
+    font-size: 0.78rem;
+    opacity: 0.65;
+  }
+
+  .sac-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .sac-variant-select {
+    appearance: none;
+    background-color: transparent;
+    color: var(--sac-text);
+    border: 1px solid var(--sac-border);
+    border-radius: 9999px;
+    padding: 9px 32px 9px 14px;
+    font-size: 0.84rem;
+    font-family: inherit;
+    cursor: pointer;
+    max-width: 180px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%23555555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+
+  .sac-variant-select:focus-visible,
+  .sac-submit-btn:focus-visible {
+    outline: 2px solid var(--sac-btn-bg);
+    outline-offset: 2px;
+  }
+
+  .sac-submit-btn {
+    background-color: var(--sac-btn-bg);
+    color: var(--sac-btn-text);
+    border: none;
+    border-radius: var(--sac-btn-radius);
+    padding: 12px 22px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.18s ease, transform 0.15s ease;
+  }
+
+  .sac-submit-btn:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+
+  .sac-submit-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .sac-submit-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .sac-submit-btn.is-loading {
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  @media (max-width: 639px) {
+    .sac-bar {
+      padding: 10px 12px;
+      width: calc(100vw - 20px);
+      max-width: none;
+      bottom: 10px;
+    }
+
+    .sac-bar--left,
+    .sac-bar--right {
+      left: 50%;
+      right: auto;
+      transform: translate(-50%, 16px);
+    }
+
+    .sac-bar--left.is-visible,
+    .sac-bar--right.is-visible {
+      transform: translate(-50%, 0);
+    }
+
+    .sac-inner {
+      flex-wrap: nowrap;
+      gap: 10px;
+    }
+
+    .sac-product {
+      flex: 1 1 auto;
+      gap: 10px;
+    }
+
+    .sac-thumb {
+      width: 42px;
+      height: 42px;
+    }
+
+    .sac-title {
+      font-size: 0.85rem;
+    }
+
+    .sac-price {
+      font-size: 0.8rem;
+    }
+
+    .sac-submit-btn {
+      padding: 10px 14px;
+      font-size: 0.8rem;
+    }
+
+    .sac-bar--has-variants .sac-inner {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sac-bar--has-variants .sac-actions {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .sac-bar--has-variants .sac-variant-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sac-bar--has-variants .sac-variant-select {
+      width: 100%;
+      max-width: none;
+      padding: 8px 28px 8px 12px;
+      font-size: 0.8rem;
+    }
+  }
+{% endstylesheet %}
+
+<script>
+  (function() {
+    function getVariants(bar) {
+      const variantsScript = bar.querySelector('.sac-variants-json');
+      if (!variantsScript) return [];
+      try {
+        return JSON.parse(variantsScript.textContent);
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function initStickyCart(bar) {
+      if (!bar || bar.dataset.sacInit === 'true') return;
+      bar.dataset.sacInit = 'true';
+
+      const threshold = Number(bar.dataset.scrollThreshold || 0);
+      const autoHideSeconds = Number(bar.dataset.autoHide || 0);
+      const isDesignMode = bar.dataset.designMode === 'true';
+      const progressFill = bar.querySelector('.sac-progress-fill');
+
+      let hideTimer = null;
+      let dismissedByTimer = false;
+
+      function clearAutoHide() {
+        if (hideTimer) {
+          clearTimeout(hideTimer);
+          hideTimer = null;
+        }
+        if (progressFill) {
+          progressFill.style.transition = 'none';
+          progressFill.style.transform = 'scaleX(1)';
+        }
+      }
+
+      function startAutoHide() {
+        if (autoHideSeconds <= 0) return;
+        clearAutoHide();
+
+        if (progressFill) {
+          void progressFill.offsetWidth;
+          progressFill.style.transition = 'transform ' + autoHideSeconds + 's linear';
+          progressFill.style.transform = 'scaleX(0)';
+        }
+
+        if (!isDesignMode) {
+          hideTimer = setTimeout(function() {
+            dismissedByTimer = true;
+            bar.classList.remove('is-visible');
+          }, autoHideSeconds * 1000);
+        }
+      }
+
+      function showBar() {
+        const wasVisible = bar.classList.contains('is-visible');
+        bar.classList.add('is-visible');
+        if (!wasVisible) {
+          startAutoHide();
+        }
+      }
+
+      function updateVisibility() {
+        if (isDesignMode) {
+          bar.classList.add('is-visible');
+          return;
+        }
+
+        if (threshold <= 0) {
+          if (!dismissedByTimer) showBar();
+          return;
+        }
+
+        if (window.scrollY >= threshold) {
+          if (!dismissedByTimer) showBar();
+        } else {
+          dismissedByTimer = false;
+          bar.classList.remove('is-visible');
+          clearAutoHide();
+        }
+      }
+
+      window.addEventListener('scroll', updateVisibility, { passive: true });
+      updateVisibility();
+      if (bar.classList.contains('is-visible') && autoHideSeconds > 0) {
+        startAutoHide();
+      }
+    }
+
+    if (!window.__sacEventsBound) {
+      window.__sacEventsBound = true;
+
+      document.addEventListener('change', function(e) {
+        const select = e.target.closest('.sac-variant-select');
+        if (!select) return;
+        const bar = select.closest('.sac-bar');
+        if (!bar) return;
+
+        const variants = getVariants(bar);
+        const selectedId = Number(select.value);
+        const found = variants.find(function(v) { return v.id === selectedId; });
+        if (!found) return;
+
+        const submitBtn = bar.querySelector('.sac-submit-btn');
+        const btnText = bar.querySelector('.sac-btn-text');
+        const priceEl = bar.querySelector('.sac-price');
+        const pricesWrap = bar.querySelector('.sac-prices');
+        const thumbImg = bar.querySelector('.sac-thumb-img');
+
+        if (submitBtn) {
+          submitBtn.dataset.variantId = String(found.id);
+          submitBtn.disabled = !found.available;
+          if (btnText) {
+            btnText.textContent = found.available
+              ? submitBtn.dataset.addLabel
+              : submitBtn.dataset.soldoutLabel;
+          }
+        }
+
+        if (priceEl) {
+          priceEl.textContent = found.price;
+        }
+
+        if (pricesWrap) {
+          const oldCompare = pricesWrap.querySelector('.sac-compare-price');
+          if (oldCompare) oldCompare.remove();
+          if (found.compare_at_price) {
+            const s = document.createElement('s');
+            s.className = 'sac-compare-price';
+            s.textContent = found.compare_at_price;
+            pricesWrap.appendChild(s);
+          }
+        }
+
+        if (found.image && thumbImg && thumbImg.tagName === 'IMG') {
+          thumbImg.src = found.image;
+        }
+      });
+
+      document.addEventListener('click', function(e) {
+        const submitBtn = e.target.closest('.sac-submit-btn');
+        if (!submitBtn || submitBtn.disabled) return;
+        const bar = submitBtn.closest('.sac-bar');
+        if (!bar) return;
+
+        const variantId = Number(submitBtn.dataset.variantId);
+        if (!variantId) return;
+
+        const btnText = submitBtn.querySelector('.sac-btn-text');
+        const cartAddUrl = bar.dataset.cartAddUrl || '/cart/add.js';
+        const rootUrl = bar.dataset.rootUrl || '/';
+
+        submitBtn.classList.add('is-loading');
+
+        fetch(cartAddUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            id: variantId,
+            quantity: 1
+          })
+        })
+        .then(function(res) {
+          if (!res.ok) throw new Error('Cart add failed');
+          return res.json();
+        })
+        .then(function() {
+          if (btnText) {
+            btnText.textContent = submitBtn.dataset.addedLabel || 'Added ✓';
+          }
+
+          fetch(rootUrl + '?sections=cart-icon-bubble,cart-drawer')
+            .then(function(r) { return r.json(); })
+            .then(function(sections) {
+              if (!sections) return;
+
+              const bubble = document.getElementById('cart-icon-bubble');
+              if (bubble && sections['cart-icon-bubble']) {
+                const doc = new DOMParser().parseFromString(sections['cart-icon-bubble'], 'text/html');
+                const nextBubble = doc.getElementById('cart-icon-bubble');
+                if (nextBubble) bubble.innerHTML = nextBubble.innerHTML;
+              }
+
+              const drawer = document.querySelector('cart-drawer');
+              if (drawer && sections['cart-drawer']) {
+                const wasEmpty = drawer.classList.contains('is-empty');
+                const doc = new DOMParser().parseFromString(sections['cart-drawer'], 'text/html');
+                const nextInner = doc.querySelector('#CartDrawer');
+                const curInner = drawer.querySelector('#CartDrawer');
+                if (nextInner && curInner) {
+                  curInner.innerHTML = nextInner.innerHTML;
+                  if (wasEmpty) drawer.classList.remove('is-empty');
+                }
+              }
+            })
+            .catch(function() {});
+        })
+        .catch(function() {
+          if (btnText) {
+            btnText.textContent = submitBtn.dataset.addLabel;
+          }
+        })
+        .finally(function() {
+          submitBtn.classList.remove('is-loading');
+        });
+      });
+
+      document.addEventListener('shopify:section:load', function(e) {
+        const bar = e.target.querySelector('.sac-bar');
+        if (bar) initStickyCart(bar);
+      });
+    }
+
+    document.querySelectorAll('.sac-bar').forEach(initStickyCart);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Barra Flutuante de Compra",
+  "tag": "section",
+  "class": "section-sticky-add-to-cart",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Produto"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Produto (opcional na página de produto)"
+    },
+    {
+      "type": "header",
+      "content": "Textos dos Botões"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Texto do botão",
+      "default": "Adicionar ao carrinho"
+    },
+    {
+      "type": "text",
+      "id": "added_label",
+      "label": "Texto após adicionar",
+      "default": "Adicionado ✓"
+    },
+    {
+      "type": "text",
+      "id": "sold_out_label",
+      "label": "Texto quando esgotado",
+      "default": "Esgotado"
+    },
+    {
+      "type": "header",
+      "content": "Rolagem, Tempo e Dimensões"
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Alinhamento na tela",
+      "default": "center",
+      "options": [
+        { "value": "center", "label": "Centralizada" },
+        { "value": "left", "label": "Inferior esquerda" },
+        { "value": "right", "label": "Inferior direita" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "scroll_threshold",
+      "label": "Mostrar após rolar (px)",
+      "min": 0,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "auto_hide_seconds",
+      "label": "Tempo até desaparecer (0 = sempre visível)",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "s",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "content_gap",
+      "label": "Espaçamento entre produto e botão",
+      "min": 12,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "bottom_offset",
+      "label": "Distância da borda inferior",
+      "min": 8,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Largura máxima da barra",
+      "min": 420,
+      "max": 960,
+      "step": 20,
+      "unit": "px",
+      "default": 680
+    },
+    {
+      "type": "header",
+      "content": "Cores e Bordas"
+    },
+    {
+      "type": "color",
+      "id": "bar_bg_color",
+      "label": "Fundo da barra",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Cor do nome do produto",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Cor do preço",
+      "default": "#555555"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Cor da borda",
+      "default": "#e5e7eb"
+    },
+    {
+      "type": "color",
+      "id": "progress_color",
+      "label": "Cor da linha de tempo (topo)",
+      "default": "#a855f7"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Fundo do botão",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Texto do botão",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "bar_radius",
+      "label": "Arredondamento da barra",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Arredondamento do botão",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "Barra Flutuante de Compra"
+    }
+  ]
+}
+{% endschema %}

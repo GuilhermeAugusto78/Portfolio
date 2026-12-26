@@ -1,0 +1,917 @@
+{%- comment -%}
+  Seção: Benefícios e Diferenciais (Shopify OS 2.0)
+  Recursos:
+  - Quantidade ilimitada de blocos (sem max_blocks)
+  - Ícones personalizáveis (predefinidos, upload de imagem ou SVG customizado) com círculo de destaque opcional
+  - Títulos e descrições configuráveis na seção e em cada bloco
+  - Cores e disposição (layout) totalmente configuráveis
+{%- endcomment -%}
+
+{%- liquid
+  assign layout_mode = section.settings.layout_mode
+  assign card_style = section.settings.card_style
+  assign text_align = section.settings.text_align
+
+  comment
+    Quando layout_mode == 'image_center', distribuímos os blocos entre coluna esquerda e direita.
+    Blocos com column_placement == 'left' ou 'right' vão para o lado escolhido;
+    blocos com 'auto' são divididos metade na esquerda, metade na direita.
+  endcomment
+  assign auto_count = 0
+  for block in section.blocks
+    if block.settings.column_placement == 'auto'
+      assign auto_count = auto_count | plus: 1
+    endif
+  endfor
+  assign auto_half = auto_count | plus: 1 | divided_by: 2
+-%}
+
+<style>
+  .bf-section-{{ section.id }} {
+    --bf-bg: {{ section.settings.bg_color }};
+    --bf-heading: {{ section.settings.heading_color }};
+    --bf-text: {{ section.settings.text_color }};
+    --bf-card-bg: {{ section.settings.card_bg_color }};
+    --bf-block-title: {{ section.settings.block_title_color }};
+    --bf-block-text: {{ section.settings.block_text_color }};
+    --bf-icon-color: {{ section.settings.icon_color }};
+    --bf-accent-color: {{ section.settings.icon_accent_color }};
+    --bf-card-radius: {{ section.settings.card_radius }}px;
+    --bf-img-radius: {{ section.settings.image_radius }}px;
+    --bf-container-max: {{ section.settings.container_width }}px;
+    --bf-pt: {{ section.settings.padding_top }}px;
+    --bf-pb: {{ section.settings.padding_bottom }}px;
+
+    background-color: var(--bf-bg);
+    padding: var(--bf-pt) 20px var(--bf-pb);
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .bf-section-{{ section.id }} *,
+  .bf-section-{{ section.id }} *::before,
+  .bf-section-{{ section.id }} *::after {
+    box-sizing: border-box;
+  }
+
+  .bf-section-{{ section.id }} .bf-container {
+    max-width: var(--bf-container-max);
+    margin: 0 auto;
+  }
+
+  /* Cabeçalho */
+  .bf-section-{{ section.id }} .bf-header {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 40px;
+  }
+
+  .bf-section-{{ section.id }} .bf-heading {
+    color: var(--bf-heading);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0 0 14px;
+    letter-spacing: -0.02em;
+  }
+
+  .bf-section-{{ section.id }} .bf-subheading {
+    color: var(--bf-text);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* Layouts principais */
+  .bf-section-{{ section.id }} .bf-layout {
+    display: grid;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .bf-section-{{ section.id }} .bf-layout--image_center {
+    grid-template-columns: 1fr 1.65fr 1fr;
+  }
+
+  .bf-section-{{ section.id }} .bf-layout--image_left {
+    grid-template-columns: 1.15fr 1.4fr;
+  }
+
+  .bf-section-{{ section.id }} .bf-layout--image_right {
+    grid-template-columns: 1.4fr 1.15fr;
+  }
+
+  .bf-section-{{ section.id }} .bf-layout--grid_only {
+    grid-template-columns: repeat({{ section.settings.grid_columns_desktop }}, minmax(0, 1fr));
+  }
+
+  /* Colunas de blocos */
+  .bf-section-{{ section.id }} .bf-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .bf-section-{{ section.id }} .bf-column--grouped {
+    background-color: var(--bf-card-bg);
+    border-radius: var(--bf-card-radius);
+    padding: 36px 28px;
+    justify-content: space-around;
+    gap: 32px;
+  }
+
+  .bf-section-{{ section.id }} .bf-side-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-content: center;
+  }
+
+  .bf-section-{{ section.id }} .bf-side-grid--grouped {
+    background-color: var(--bf-card-bg);
+    border-radius: var(--bf-card-radius);
+    padding: 36px 28px;
+    gap: 28px;
+  }
+
+  /* Bloco individual */
+  .bf-section-{{ section.id }} .bf-block {
+    display: flex;
+    flex-direction: column;
+    align-items: {% if text_align == 'center' %}center{% else %}flex-start{% endif %};
+    text-align: {{ text_align }};
+  }
+
+  .bf-section-{{ section.id }} .bf-block--card {
+    background-color: var(--bf-card-bg);
+    border-radius: var(--bf-card-radius);
+    padding: 28px 22px;
+    height: 100%;
+    justify-content: center;
+  }
+
+  /* Ícone + círculo de destaque */
+  .bf-section-{{ section.id }} .bf-icon-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    margin-bottom: 16px;
+    color: var(--bf-icon-color);
+    flex-shrink: 0;
+  }
+
+  .bf-section-{{ section.id }} .bf-icon-accent {
+    position: absolute;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: var(--bf-accent-color);
+    opacity: 0.85;
+    z-index: 0;
+  }
+
+  .bf-section-{{ section.id }} .bf-icon-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+  }
+
+  .bf-section-{{ section.id }} .bf-icon-inner svg {
+    width: 48px;
+    height: 48px;
+    display: block;
+  }
+
+  .bf-section-{{ section.id }} .bf-icon-inner img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .bf-section-{{ section.id }} .bf-block-title {
+    color: var(--bf-block-title);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 0 0 8px;
+  }
+
+  .bf-section-{{ section.id }} .bf-block-desc {
+    color: var(--bf-block-text);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    margin: 0;
+    max-width: 28ch;
+  }
+
+  /* Imagem central / destaque */
+  .bf-section-{{ section.id }} .bf-media {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 360px;
+    border-radius: var(--bf-img-radius);
+    overflow: hidden;
+    background-color: var(--bf-card-bg);
+  }
+
+  .bf-section-{{ section.id }} .bf-media--square {
+    aspect-ratio: 1 / 1;
+  }
+
+  .bf-section-{{ section.id }} .bf-media--portrait {
+    aspect-ratio: 3 / 4;
+  }
+
+  .bf-section-{{ section.id }} .bf-media--landscape {
+    aspect-ratio: 4 / 3;
+  }
+
+  .bf-section-{{ section.id }} .bf-media img,
+  .bf-section-{{ section.id }} .bf-media svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Responsivo */
+  @media (max-width: 989px) {
+    .bf-section-{{ section.id }} .bf-layout--image_center,
+    .bf-section-{{ section.id }} .bf-layout--image_left,
+    .bf-section-{{ section.id }} .bf-layout--image_right {
+      grid-template-columns: 1fr;
+    }
+
+    .bf-section-{{ section.id }} .bf-layout--grid_only {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bf-section-{{ section.id }} .bf-media {
+      min-height: 300px;
+      {% if section.settings.mobile_image_first %}
+        order: -1;
+      {% endif %}
+    }
+  }
+
+  @media (max-width: 639px) {
+    .bf-section-{{ section.id }} .bf-layout--grid_only,
+    .bf-section-{{ section.id }} .bf-side-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .bf-section-{{ section.id }} .bf-column--grouped,
+    .bf-section-{{ section.id }} .bf-side-grid--grouped {
+      padding: 28px 20px;
+      gap: 24px;
+    }
+  }
+</style>
+
+{%- capture media_markup -%}
+  <div class="bf-media{% if section.settings.image_ratio != 'auto' %} bf-media--{{ section.settings.image_ratio }}{% endif %}">
+    {%- if section.settings.image != blank -%}
+      {{
+        section.settings.image
+        | image_url: width: 1400
+        | image_tag:
+          loading: 'lazy',
+          widths: '400, 700, 1000, 1400',
+          sizes: '(max-width: 989px) 100vw, 45vw',
+          alt: section.settings.image.alt | default: section.settings.heading
+      }}
+    {%- else -%}
+      {%- if section.settings.fallback_asset != blank -%}
+        <img
+          src="{{ section.settings.fallback_asset | asset_url }}"
+          alt="{{ section.settings.heading | escape }}"
+          loading="lazy"
+          width="1000"
+          height="1000"
+        >
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'bf-placeholder-svg' }}
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+{%- endcapture -%}
+
+<section class="bf-section-{{ section.id }}" id="bf-section-{{ section.id }}">
+  <div class="bf-container">
+    {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+      <header class="bf-header">
+        {%- if section.settings.heading != blank -%}
+          <h2 class="bf-heading">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subheading != blank -%}
+          <div class="bf-subheading">{{ section.settings.subheading }}</div>
+        {%- endif -%}
+      </header>
+    {%- endif -%}
+
+    {%- if layout_mode == 'image_center' -%}
+      <div class="bf-layout bf-layout--image_center">
+        <div class="bf-column{% if card_style == 'grouped' %} bf-column--grouped{% endif %}">
+          {%- assign auto_seen = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- assign place_left = false -%}
+            {%- if block.settings.column_placement == 'left' -%}
+              {%- assign place_left = true -%}
+            {%- elsif block.settings.column_placement == 'auto' -%}
+              {%- assign auto_seen = auto_seen | plus: 1 -%}
+              {%- if auto_seen <= auto_half -%}
+                {%- assign place_left = true -%}
+              {%- endif -%}
+            {%- endif -%}
+
+            {%- if place_left -%}
+              <div class="bf-block{% if card_style == 'individual' %} bf-block--card{% endif %}" {{ block.shopify_attributes }}>
+                <div class="bf-icon-wrap">
+                  {%- if block.settings.show_accent -%}
+                    <span class="bf-icon-accent" aria-hidden="true"></span>
+                  {%- endif -%}
+                  <span class="bf-icon-inner">
+                    {%- case block.settings.icon_type -%}
+                      {%- when 'image' -%}
+                        {%- if block.settings.icon_image != blank -%}
+                          {{ block.settings.icon_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: block.settings.title }}
+                        {%- endif -%}
+                      {%- when 'svg' -%}
+                        {{ block.settings.custom_svg }}
+                      {%- else -%}
+                        {%- case block.settings.preset_icon -%}
+                          {%- when 'leaf' -%}
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M12 36C12 20 22 10 38 10C38 26 28 36 12 36Z"/>
+                              <path d="M12 36C16 28 24 20 34 14"/>
+                              <path d="M22 28C22 22 18 16 14 14"/>
+                            </svg>
+                          {%- when 'drop_plus' -%}
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M24 6C24 6 11 20 11 29C11 36.18 16.82 42 24 42C31.18 42 37 36.18 37 29C37 20 24 6 24 6Z"/>
+                              <path d="M24 23V33M19 28H29"/>
+                            </svg>
+                          {%- when 'rabbit' -%}
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M18 20C14 14 14 8 17 7C20 6 22 12 23 18"/>
+                              <path d="M23 18C21 12 22 7 25 7C28 7 28 13 27 19"/>
+                              <path d="M14 26C14 21 19 18 26 19C33 20 38 25 38 31C38 36 33 39 25 39C18 39 14 35 14 31"/>
+                              <circle cx="31" cy="26" r="1.2" fill="currentColor"/>
+                            </svg>
+                          {%- when 'face_care' -%}
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M22 10C15 10 11 16 11 23C11 25 10 27 9 28C10 29 11 30 11 32C11 35 14 38 18 38H22"/>
+                              <path d="M25 14C29 18 29 26 26 36"/>
+                              <path d="M31 15C35 20 35 27 32 36"/>
+                              <path d="M16 21H19"/>
+                            </svg>
+                          {%- when 'shield' -%}
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M24 6L38 12V23C38 32 31.8 39.5 24 42C16.2 39.5 10 32 10 23V12L24 6Z"/>
+                              <path d="M18 24L22 28L30 20"/>
+                            </svg>
+                          {%- when 'sparkles' -%}
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M24 6L27 17L38 20L27 23L24 34L21 23L10 20L21 17L24 6Z"/>
+                              <path d="M36 30L37.5 34.5L42 36L37.5 37.5L36 42L34.5 37.5L30 36L34.5 34.5L36 30Z"/>
+                            </svg>
+                          {%- when 'heart' -%}
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M24 40C24 40 8 29.5 8 18.5C8 13.25 12.25 9 17.5 9C20.5 9 23.1 10.5 24 12.8C24.9 10.5 27.5 9 30.5 9C35.75 9 40 13.25 40 18.5C40 29.5 24 40 24 40Z"/>
+                            </svg>
+                          {%- else -%}
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <circle cx="24" cy="24" r="16"/>
+                              <path d="M17 24L22 29L32 19"/>
+                            </svg>
+                        {%- endcase -%}
+                    {%- endcase -%}
+                  </span>
+                </div>
+                {%- if block.settings.title != blank -%}
+                  <h3 class="bf-block-title">{{ block.settings.title | escape }}</h3>
+                {%- endif -%}
+                {%- if block.settings.description != blank -%}
+                  <p class="bf-block-desc">{{ block.settings.description | escape }}</p>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        {{ media_markup }}
+
+        <div class="bf-column{% if card_style == 'grouped' %} bf-column--grouped{% endif %}">
+          {%- assign auto_seen = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- assign place_right = false -%}
+            {%- if block.settings.column_placement == 'right' -%}
+              {%- assign place_right = true -%}
+            {%- elsif block.settings.column_placement == 'auto' -%}
+              {%- assign auto_seen = auto_seen | plus: 1 -%}
+              {%- if auto_seen > auto_half -%}
+                {%- assign place_right = true -%}
+              {%- endif -%}
+            {%- endif -%}
+
+            {%- if place_right -%}
+              <div class="bf-block{% if card_style == 'individual' %} bf-block--card{% endif %}" {{ block.shopify_attributes }}>
+                <div class="bf-icon-wrap">
+                  {%- if block.settings.show_accent -%}
+                    <span class="bf-icon-accent" aria-hidden="true"></span>
+                  {%- endif -%}
+                  <span class="bf-icon-inner">
+                    {%- case block.settings.icon_type -%}
+                      {%- when 'image' -%}
+                        {%- if block.settings.icon_image != blank -%}
+                          {{ block.settings.icon_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: block.settings.title }}
+                        {%- endif -%}
+                      {%- when 'svg' -%}
+                        {{ block.settings.custom_svg }}
+                      {%- else -%}
+                        {%- case block.settings.preset_icon -%}
+                          {%- when 'leaf' -%}
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M12 36C12 20 22 10 38 10C38 26 28 36 12 36Z"/>
+                              <path d="M12 36C16 28 24 20 34 14"/>
+                              <path d="M22 28C22 22 18 16 14 14"/>
+                            </svg>
+                          {%- when 'drop_plus' -%}
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M24 6C24 6 11 20 11 29C11 36.18 16.82 42 24 42C31.18 42 37 36.18 37 29C37 20 24 6 24 6Z"/>
+                              <path d="M24 23V33M19 28H29"/>
+                            </svg>
+                          {%- when 'rabbit' -%}
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M18 20C14 14 14 8 17 7C20 6 22 12 23 18"/>
+                              <path d="M23 18C21 12 22 7 25 7C28 7 28 13 27 19"/>
+                              <path d="M14 26C14 21 19 18 26 19C33 20 38 25 38 31C38 36 33 39 25 39C18 39 14 35 14 31"/>
+                              <circle cx="31" cy="26" r="1.2" fill="currentColor"/>
+                            </svg>
+                          {%- when 'face_care' -%}
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M22 10C15 10 11 16 11 23C11 25 10 27 9 28C10 29 11 30 11 32C11 35 14 38 18 38H22"/>
+                              <path d="M25 14C29 18 29 26 26 36"/>
+                              <path d="M31 15C35 20 35 27 32 36"/>
+                              <path d="M16 21H19"/>
+                            </svg>
+                          {%- when 'shield' -%}
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M24 6L38 12V23C38 32 31.8 39.5 24 42C16.2 39.5 10 32 10 23V12L24 6Z"/>
+                              <path d="M18 24L22 28L30 20"/>
+                            </svg>
+                          {%- when 'sparkles' -%}
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M24 6L27 17L38 20L27 23L24 34L21 23L10 20L21 17L24 6Z"/>
+                              <path d="M36 30L37.5 34.5L42 36L37.5 37.5L36 42L34.5 37.5L30 36L34.5 34.5L36 30Z"/>
+                            </svg>
+                          {%- when 'heart' -%}
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M24 40C24 40 8 29.5 8 18.5C8 13.25 12.25 9 17.5 9C20.5 9 23.1 10.5 24 12.8C24.9 10.5 27.5 9 30.5 9C35.75 9 40 13.25 40 18.5C40 29.5 24 40 24 40Z"/>
+                            </svg>
+                          {%- else -%}
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <circle cx="24" cy="24" r="16"/>
+                              <path d="M17 24L22 29L32 19"/>
+                            </svg>
+                        {%- endcase -%}
+                    {%- endcase -%}
+                  </span>
+                </div>
+                {%- if block.settings.title != blank -%}
+                  <h3 class="bf-block-title">{{ block.settings.title | escape }}</h3>
+                {%- endif -%}
+                {%- if block.settings.description != blank -%}
+                  <p class="bf-block-desc">{{ block.settings.description | escape }}</p>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+
+    {%- else -%}
+      <div class="bf-layout bf-layout--{{ layout_mode }}">
+        {%- if layout_mode == 'image_left' -%}
+          {{ media_markup }}
+        {%- endif -%}
+
+        {%- if layout_mode != 'grid_only' -%}
+          <div class="bf-side-grid{% if card_style == 'grouped' %} bf-side-grid--grouped{% endif %}">
+        {%- endif -%}
+
+        {%- for block in section.blocks -%}
+          <div class="bf-block{% if card_style == 'individual' or layout_mode == 'grid_only' %} bf-block--card{% endif %}" {{ block.shopify_attributes }}>
+            <div class="bf-icon-wrap">
+              {%- if block.settings.show_accent -%}
+                <span class="bf-icon-accent" aria-hidden="true"></span>
+              {%- endif -%}
+              <span class="bf-icon-inner">
+                {%- case block.settings.icon_type -%}
+                  {%- when 'image' -%}
+                    {%- if block.settings.icon_image != blank -%}
+                      {{ block.settings.icon_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: block.settings.title }}
+                    {%- endif -%}
+                  {%- when 'svg' -%}
+                    {{ block.settings.custom_svg }}
+                  {%- else -%}
+                    {%- case block.settings.preset_icon -%}
+                      {%- when 'leaf' -%}
+                        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M12 36C12 20 22 10 38 10C38 26 28 36 12 36Z"/>
+                          <path d="M12 36C16 28 24 20 34 14"/>
+                          <path d="M22 28C22 22 18 16 14 14"/>
+                        </svg>
+                      {%- when 'drop_plus' -%}
+                        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M24 6C24 6 11 20 11 29C11 36.18 16.82 42 24 42C31.18 42 37 36.18 37 29C37 20 24 6 24 6Z"/>
+                          <path d="M24 23V33M19 28H29"/>
+                        </svg>
+                      {%- when 'rabbit' -%}
+                        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M18 20C14 14 14 8 17 7C20 6 22 12 23 18"/>
+                          <path d="M23 18C21 12 22 7 25 7C28 7 28 13 27 19"/>
+                          <path d="M14 26C14 21 19 18 26 19C33 20 38 25 38 31C38 36 33 39 25 39C18 39 14 35 14 31"/>
+                          <circle cx="31" cy="26" r="1.2" fill="currentColor"/>
+                        </svg>
+                      {%- when 'face_care' -%}
+                        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M22 10C15 10 11 16 11 23C11 25 10 27 9 28C10 29 11 30 11 32C11 35 14 38 18 38H22"/>
+                          <path d="M25 14C29 18 29 26 26 36"/>
+                          <path d="M31 15C35 20 35 27 32 36"/>
+                          <path d="M16 21H19"/>
+                        </svg>
+                      {%- when 'shield' -%}
+                        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M24 6L38 12V23C38 32 31.8 39.5 24 42C16.2 39.5 10 32 10 23V12L24 6Z"/>
+                          <path d="M18 24L22 28L30 20"/>
+                        </svg>
+                      {%- when 'sparkles' -%}
+                        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M24 6L27 17L38 20L27 23L24 34L21 23L10 20L21 17L24 6Z"/>
+                          <path d="M36 30L37.5 34.5L42 36L37.5 37.5L36 42L34.5 37.5L30 36L34.5 34.5L36 30Z"/>
+                        </svg>
+                      {%- when 'heart' -%}
+                        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M24 40C24 40 8 29.5 8 18.5C8 13.25 12.25 9 17.5 9C20.5 9 23.1 10.5 24 12.8C24.9 10.5 27.5 9 30.5 9C35.75 9 40 13.25 40 18.5C40 29.5 24 40 24 40Z"/>
+                        </svg>
+                      {%- else -%}
+                        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <circle cx="24" cy="24" r="16"/>
+                          <path d="M17 24L22 29L32 19"/>
+                        </svg>
+                    {%- endcase -%}
+                {%- endcase -%}
+              </span>
+            </div>
+            {%- if block.settings.title != blank -%}
+              <h3 class="bf-block-title">{{ block.settings.title | escape }}</h3>
+            {%- endif -%}
+            {%- if block.settings.description != blank -%}
+              <p class="bf-block-desc">{{ block.settings.description | escape }}</p>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+
+        {%- if layout_mode != 'grid_only' -%}
+          </div>
+        {%- endif -%}
+
+        {%- if layout_mode == 'image_right' -%}
+          {{ media_markup }}
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Benefícios e Diferenciais",
+  "tag": "section",
+  "class": "section-benefits-features",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Cabeçalho da Seção"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Título",
+      "default": "Fórmulas Limpas e Eficazes"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Descrição",
+      "default": "<p>Desenvolvidas com ativos botânicos e tecnologia dermatológica para realçar sua beleza natural todos os dias.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Imagem de Destaque"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Imagem central / destaque"
+    },
+    {
+      "type": "text",
+      "id": "fallback_asset",
+      "label": "Asset padrão (opcional)"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Proporção da imagem",
+      "default": "auto",
+      "options": [
+        { "value": "auto", "label": "Adaptável à altura das colunas" },
+        { "value": "square", "label": "Quadrada (1:1)" },
+        { "value": "portrait", "label": "Retrato (3:4)" },
+        { "value": "landscape", "label": "Paisagem (4:3)" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Disposição e Estilo"
+    },
+    {
+      "type": "select",
+      "id": "layout_mode",
+      "label": "Disposição da seção",
+      "default": "image_center",
+      "options": [
+        { "value": "image_center", "label": "3 Colunas (Blocos | Imagem | Blocos)" },
+        { "value": "image_left", "label": "Imagem à esquerda + Blocos" },
+        { "value": "image_right", "label": "Blocos + Imagem à direita" },
+        { "value": "grid_only", "label": "Somente grade de blocos (sem imagem)" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "card_style",
+      "label": "Estilo dos cartões",
+      "default": "grouped",
+      "options": [
+        { "value": "grouped", "label": "Painel agrupado por coluna" },
+        { "value": "individual", "label": "Cartões individuais por bloco" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Alinhamento do texto nos blocos",
+      "default": "center",
+      "options": [
+        { "value": "center", "label": "Centralizado" },
+        { "value": "left", "label": "À esquerda" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "grid_columns_desktop",
+      "label": "Colunas no desktop (modo somente grade)",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_image_first",
+      "label": "Mostrar imagem primeiro no mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Cores"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Fundo da seção",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Cor do título principal",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Cor da descrição principal",
+      "default": "#555555"
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Fundo dos cartões",
+      "default": "#f2f2f2"
+    },
+    {
+      "type": "color",
+      "id": "block_title_color",
+      "label": "Cor do título dos blocos",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "block_text_color",
+      "label": "Cor da descrição dos blocos",
+      "default": "#555555"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Cor dos ícones",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "icon_accent_color",
+      "label": "Cor do círculo de destaque do ícone",
+      "default": "#a855f7"
+    },
+    {
+      "type": "header",
+      "content": "Espaçamento e Bordas"
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "label": "Largura máxima do container",
+      "min": 1000,
+      "max": 1440,
+      "step": 20,
+      "unit": "px",
+      "default": 1240
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Arredondamento dos cartões",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "label": "Arredondamento da imagem",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Espaçamento superior",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Espaçamento inferior",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefício / Diferencial",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon_type",
+          "label": "Tipo de ícone",
+          "default": "preset",
+          "options": [
+            { "value": "preset", "label": "Ícone predefinido" },
+            { "value": "image", "label": "Imagem personalizada" },
+            { "value": "svg", "label": "Código SVG personalizado" }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "preset_icon",
+          "label": "Ícone predefinido",
+          "default": "leaf",
+          "options": [
+            { "value": "leaf", "label": "Folha (Orgânico / Natural)" },
+            { "value": "drop_plus", "label": "Gota com cruz (Dermatológico)" },
+            { "value": "rabbit", "label": "Coelho (Cruelty-Free)" },
+            { "value": "face_care", "label": "Rosto / Pele (Todos os tipos)" },
+            { "value": "shield", "label": "Escudo (Proteção / Garantia)" },
+            { "value": "sparkles", "label": "Brilho (Qualidade)" },
+            { "value": "heart", "label": "Coração (Cuidado)" },
+            { "value": "check", "label": "Check (Aprovado)" }
+          ]
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Imagem do ícone (se selecionado 'Imagem')"
+        },
+        {
+          "type": "html",
+          "id": "custom_svg",
+          "label": "SVG personalizado (se selecionado 'SVG')"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_accent",
+          "label": "Exibir círculo colorido atrás do ícone",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Título",
+          "default": "100% Vegano e Limpo"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Descrição",
+          "default": "Ativos botânicos selecionados para nutrir sem agredir a pele."
+        },
+        {
+          "type": "select",
+          "id": "column_placement",
+          "label": "Posição (modo 3 colunas)",
+          "default": "auto",
+          "options": [
+            { "value": "auto", "label": "Automática (divide igualmente)" },
+            { "value": "left", "label": "Coluna esquerda" },
+            { "value": "right", "label": "Coluna direita" }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Benefícios e Diferenciais",
+      "blocks": [
+        {
+          "type": "benefit",
+          "settings": {
+            "preset_icon": "leaf",
+            "title": "100% Vegano e Limpo",
+            "description": "Ativos botânicos selecionados para nutrir sem agredir a pele."
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "preset_icon": "drop_plus",
+            "title": "Aprovado por Dermatologistas",
+            "description": "Fórmulas testadas clinicamente para hidratação e luminosidade."
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "preset_icon": "rabbit",
+            "title": "Cruelty-Free",
+            "description": "Produção ética e consciente, sem testes em animais."
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "preset_icon": "face_care",
+            "title": "Para Todos os Tipos de Pele",
+            "description": "Textura leve de rápida absorção e acabamento natural."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

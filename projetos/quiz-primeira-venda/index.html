@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Primeira Venda na Shopify — Diagnóstico gratuito</title>
+<meta name="description" content="Descubra por que sua loja Shopify ainda não vende e receba um plano de 4 semanas para buscar a primeira venda.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7L5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/></svg></span>
+      <span>Primeira Venda<small>na Shopify · com Guilherme Augusto</small></span>
+    </div>
+    <span class="top-badge"><b>2.400+</b> alunos na jornada</span>
+  </header>
+
+  <div class="progress-zone" id="progressZone">
+    <div class="progress-meta">
+      <button class="back-btn" id="backBtn" type="button" hidden>← Voltar</button>
+      <span id="progressLabel">Diagnóstico gratuito</span>
+    </div>
+    <div class="progress-track" role="progressbar" aria-label="Progresso do diagnóstico" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4" id="progressBar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <div class="layout" id="layout">
+    <main id="screens" aria-live="polite">
+
+      <!-- 1 ABERTURA -->
+      <section class="screen active" data-screen>
+        <div class="card">
+          <span class="eyebrow"><span class="dot"></span> Diagnóstico gratuito · leva ~2 minutos</span>
+          <h1>Sua loja está no ar… mas o painel continua marcando <span class="hl-red">0 pedidos?</span></h1>
+          <p class="lead">Você montou a loja, escolheu o tema, subiu os produtos — e nada. Enquanto isso, outras lojas vendem todos os dias. O problema quase nunca é esforço. É a <strong>ordem</strong> em que as coisas foram feitas.</p>
+          <ul class="pain-list">
+            <li><span class="ico">!</span> Anúncio rodando, clique chegando… e nenhuma venda para pagar a fatura.</li>
+            <li><span class="ico">!</span> A mensalidade da Shopify cai todo mês, mas o retorno não aparece.</li>
+            <li><span class="ico">!</span> Você depende só do salário e a loja, que era o plano B, está parada.</li>
+          </ul>
+          <div class="mock opening-mock" aria-label="Painel simulado de uma loja sem pedidos">
+            <div class="mock-head"><span class="dots"><i></i><i></i><i></i></span><span class="mock-url">sua-loja.myshopify.com/admin</span></div>
+            <div class="mock-body">
+              <div class="mock-grid">
+                <div class="stat"><span>Pedidos hoje</span><strong class="zero">0</strong><em class="down">▼ igual a ontem</em></div>
+                <div class="stat"><span>Visitas na loja</span><strong>187</strong><em class="down">0 viraram compra</em></div>
+              </div>
+              <div class="notif">
+                <span class="n-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></span>
+                <span><b>Cartão de crédito</b><span>Fatura fechou: anúncios + Shopify. E as vendas?</span></span>
+                <time>agora</time>
+              </div>
+            </div>
+          </div>
+          <div style="height:22px"></div>
+          <button class="cta" type="button" data-next>Começar meu diagnóstico →</button>
+          <p class="cta-note">Grátis · sem pedir seu WhatsApp · resultado na hora</p>
+        </div>
+      </section>
+
+      <!-- 2 ESTÁGIO -->
+      <section class="screen" data-screen data-q="stage">
+        <div class="card">
+          <h2>Em que ponto você está <span class="hl">hoje?</span></h2>
+          <p class="q-help">Seja sincero: o diagnóstico muda completamente dependendo da sua resposta.</p>
+          <div class="options">
+            <button class="opt" type="button" data-value="zero"><span class="o-ico">🌱</span><span>Ainda não comecei<small>Tenho a ideia, mas não tirei do papel</small></span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="montando"><span class="o-ico">🛠️</span><span>Estou montando a loja<small>Configurando tema, produtos e pagamentos</small></span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="sem-vendas"><span class="o-ico">😞</span><span>Loja no ar, zero vendas<small>Está tudo pronto, mas ninguém compra</small></span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="pouco"><span class="o-ico">📉</span><span>Já vendo, mas muito pouco<small>Uma venda aqui, outra ali — sem consistência</small></span><span class="o-arrow">›</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 TRABALHO / RENDA -->
+      <section class="screen" data-screen data-q="work">
+        <div class="card">
+          <h2>Hoje, sua renda vem <span class="hl">de onde?</span></h2>
+          <p class="q-help">Isso ajuda a montar um plano que caiba na sua rotina real — não numa rotina de guru.</p>
+          <div class="options">
+            <button class="opt" type="button" data-value="clt"><span class="o-ico">💼</span><span>Trabalho registrado (CLT)<small>Quero uma segunda fonte de renda</small></span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="autonomo"><span class="o-ico">🧑‍💻</span><span>Sou autônomo / freelancer<small>Renda varia muito de mês para mês</small></span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="sem-renda"><span class="o-ico">⚠️</span><span>Estou sem renda no momento<small>Preciso fazer isso funcionar</small></span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="negocio"><span class="o-ico">🏪</span><span>Já tenho um negócio<small>Quero vender online também</small></span><span class="o-arrow">›</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 FRUSTRAÇÃO -->
+      <section class="screen" data-screen data-q="frustration">
+        <div class="card">
+          <h2>O que mais te <span class="hl">frustra</span> hoje?</h2>
+          <div class="options">
+            <button class="opt" type="button" data-value="visitas-sem-venda"><span class="o-ico">👀</span><span>As pessoas entram na loja e não compram</span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="sem-visitas"><span class="o-ico">🦗</span><span>Ninguém nem visita minha loja</span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="gastando"><span class="o-ico">💸</span><span>Estou gastando com anúncio e não volta nada</span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="travado"><span class="o-ico">🧱</span><span>Estou travado, nem sei por onde começar</span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="comparacao"><span class="o-ico">📱</span><span>Vejo todo mundo vendendo, menos eu</span><span class="o-arrow">›</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 PRODUTO -->
+      <section class="screen" data-screen data-q="product">
+        <div class="card">
+          <h2>Você já sabe <span class="hl">o que vai vender?</span></h2>
+          <div class="options">
+            <button class="opt" type="button" data-value="definido"><span class="o-ico">✅</span><span>Sim, produto e nicho definidos</span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="ideias"><span class="o-ico">💡</span><span>Tenho algumas ideias, nada fechado</span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="trocando"><span class="o-ico">🔁</span><span>Já troquei de produto várias vezes<small>Nada parece funcionar</small></span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="nao-sei"><span class="o-ico">🤷</span><span>Não faço ideia do que vender</span><span class="o-arrow">›</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 GARGALO (múltipla) -->
+      <section class="screen" data-screen data-q="bottlenecks" data-multi>
+        <div class="card">
+          <h2>Onde você sente que está <span class="hl">travando?</span></h2>
+          <p class="multi-note">Pode marcar mais de um — seja honesto com você mesmo.</p>
+          <div class="options">
+            <button class="opt" type="button" data-value="produto"><span class="o-ico">📦</span><span>Escolha do produto / fornecedor</span><span class="o-arrow">✓</span></button>
+            <button class="opt" type="button" data-value="pagina"><span class="o-ico">🖥️</span><span>Página da loja não passa confiança</span><span class="o-arrow">✓</span></button>
+            <button class="opt" type="button" data-value="checkout"><span class="o-ico">💳</span><span>Checkout, pagamentos e frete</span><span class="o-arrow">✓</span></button>
+            <button class="opt" type="button" data-value="trafego"><span class="o-ico">📣</span><span>Trazer gente para a loja (tráfego)</span><span class="o-arrow">✓</span></button>
+            <button class="opt" type="button" data-value="confianca"><span class="o-ico">⭐</span><span>Falta prova social e avaliações</span><span class="o-arrow">✓</span></button>
+            <button class="opt" type="button" data-value="comeco"><span class="o-ico">🧭</span><span>Não sei nem por onde começar</span><span class="o-arrow">✓</span></button>
+          </div>
+          <div class="sticky-cta"><button class="cta" type="button" data-multi-next disabled>Continuar →</button></div>
+        </div>
+      </section>
+
+      <!-- 7 TENTATIVAS -->
+      <section class="screen" data-screen data-q="attempts" data-multi>
+        <div class="card">
+          <h2>O que você já tentou <span class="hl">e não funcionou?</span></h2>
+          <p class="multi-note">Marque tudo que já passou pela sua cabeça (ou pelo seu cartão).</p>
+          <div class="options">
+            <button class="opt" type="button" data-value="videos"><span class="o-ico">🎬</span><span>Vídeos gratuitos soltos no YouTube</span><span class="o-arrow">✓</span></button>
+            <button class="opt" type="button" data-value="curso"><span class="o-ico">🎓</span><span>Comprei um curso e não terminei</span><span class="o-arrow">✓</span></button>
+            <button class="opt" type="button" data-value="anuncios"><span class="o-ico">🎯</span><span>Anunciei sem saber o que estava fazendo</span><span class="o-arrow">✓</span></button>
+            <button class="opt" type="button" data-value="copiar"><span class="o-ico">👯</span><span>Copiei a loja de alguém que vende</span><span class="o-arrow">✓</span></button>
+            <button class="opt" type="button" data-value="nada"><span class="o-ico">🆕</span><span>Nada ainda — seria minha primeira tentativa</span><span class="o-arrow">✓</span></button>
+          </div>
+          <div class="sticky-cta"><button class="cta" type="button" data-multi-next disabled>Continuar →</button></div>
+        </div>
+      </section>
+
+      <!-- 8 CUSTO DE ESPERAR -->
+      <section class="screen" data-screen data-q="cost">
+        <div class="card">
+          <h2>Se daqui a 6 meses estiver <span class="hl-red">tudo igual</span>, o que mais pesa?</h2>
+          <p class="q-help">Mais 6 mensalidades da Shopify. Mais 6 meses vendo os outros venderem. O que dói mais?</p>
+          <div class="options">
+            <button class="opt" type="button" data-value="dinheiro"><span class="o-ico">🧾</span><span>O dinheiro jogado fora todo mês</span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="tempo"><span class="o-ico">⏳</span><span>O tempo perdido que não volta</span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="salario"><span class="o-ico">🔒</span><span>Continuar dependendo só do salário</span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="desistir"><span class="o-ico">🏳️</span><span>Acabar desistindo de vez do meu negócio</span><span class="o-arrow">›</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9 TEMPO -->
+      <section class="screen" data-screen data-q="time">
+        <div class="card">
+          <h2>Quanto tempo por semana você consegue <span class="hl">dedicar de verdade?</span></h2>
+          <div class="options">
+            <button class="opt" type="button" data-value="pouco-tempo"><span class="o-ico">🌙</span><span>Até 3 horas<small>Só à noite, depois do trabalho</small></span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="medio"><span class="o-ico">🕐</span><span>De 4 a 8 horas<small>Um pouco por dia + fim de semana</small></span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="muito"><span class="o-ico">🔥</span><span>Mais de 8 horas<small>Quero acelerar de verdade</small></span><span class="o-arrow">›</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10 ORÇAMENTO -->
+      <section class="screen" data-screen data-q="budget">
+        <div class="card">
+          <h2>Para testar anúncios, quanto você poderia <span class="hl">investir no início?</span></h2>
+          <p class="q-help">Sem compromisso: é só para o plano não te mandar gastar o que você não tem.</p>
+          <div class="options">
+            <button class="opt" type="button" data-value="zero-orc"><span class="o-ico">🌱</span><span>R$ 0 por enquanto<small>Quero começar só no orgânico</small></span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="ate-300"><span class="o-ico">💵</span><span>Até R$ 300<small>Um teste pequeno e controlado</small></span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="300-1000"><span class="o-ico">💰</span><span>De R$ 300 a R$ 1.000<small>Consigo testar com mais folga</small></span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="acima"><span class="o-ico">🚀</span><span>Acima de R$ 1.000<small>Quero escalar o que funcionar</small></span><span class="o-arrow">›</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11 META -->
+      <section class="screen" data-screen data-q="goal">
+        <div class="card">
+          <h2>Nos próximos 30 dias, o que seria uma <span class="hl">vitória real</span> para você?</h2>
+          <div class="options">
+            <button class="opt" type="button" data-value="validar"><span class="o-ico">🧪</span><span>Validar um produto com chance de vender</span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="montar"><span class="o-ico">🏗️</span><span>Loja montada, bonita e pronta para vender</span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="primeira-venda"><span class="o-ico">🎉</span><span>Ouvir o “plim” da primeira venda</span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="consistencia"><span class="o-ico">📈</span><span>Vender toda semana, com consistência</span><span class="o-arrow">›</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12 MINI-AUDITORIA -->
+      <section class="screen" data-screen id="auditScreen">
+        <div class="card">
+          <span class="eyebrow">Mini-auditoria da sua loja</span>
+          <h2>É aqui que sua loja está <span class="hl">perdendo vendas</span></h2>
+          <p class="lead" id="auditLead">Com base nas suas respostas, avaliamos os 4 pilares de uma loja que vende:</p>
+          <div class="bars" id="bars"></div>
+          <div class="verdict" id="auditVerdict"></div>
+          <div style="height:22px"></div>
+          <button class="cta" type="button" data-next>Ver como corrigir isso →</button>
+        </div>
+      </section>
+
+      <!-- 13 CONTRASTE + MÉTODO -->
+      <section class="screen" data-screen id="methodScreen">
+        <div class="card">
+          <span class="eyebrow">Dois caminhos a partir de hoje</span>
+          <h2>Continuar no improviso <span class="hl">ou seguir uma ordem</span></h2>
+          <div class="versus">
+            <div class="vs-card bad">
+              <h3>✕ Continuar assim</h3>
+              <ul>
+                <li>Mais um mês de mensalidade sem retorno</li>
+                <li>Anúncio no escuro, torcendo para vender</li>
+                <li>Trocar de produto toda semana</li>
+                <li>Ver os outros vendendo e você parado</li>
+              </ul>
+            </div>
+            <div class="vs-card good">
+              <h3>✓ Com método</h3>
+              <ul>
+                <li>Produto validado antes de gastar</li>
+                <li>Página que passa confiança e converte</li>
+                <li>Checkout sem fricção, Pix e cartão prontos</li>
+                <li>Tráfego com teste pequeno e medido</li>
+              </ul>
+            </div>
+          </div>
+          <h3 style="font-size:20px;margin-bottom:4px">O plano de 4 semanas</h3>
+          <p class="q-help" id="methodLead">Uma etapa por semana, na ordem certa. Sem pular o básico, sem gastar antes da hora.</p>
+          <div class="weeks" id="weeks"></div>
+          <button class="cta" type="button" data-next>Quero seguir esse plano →</button>
+        </div>
+      </section>
+
+      <!-- 14 TRAVA -->
+      <section class="screen" data-screen data-q="objection">
+        <div class="card">
+          <h2>Sendo bem honesto: o que te <span class="hl">trava</span> de começar pra valer?</h2>
+          <div class="options">
+            <button class="opt" type="button" data-value="medo-gastar"><span class="o-ico">😬</span><span>Medo de gastar e não vender nada</span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="sem-tempo"><span class="o-ico">⌛</span><span>Falta de tempo na rotina</span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="tecnologia"><span class="o-ico">🤯</span><span>Não sou bom com tecnologia</span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="ja-tentei"><span class="o-ico">💔</span><span>Já tentei antes e não deu certo</span><span class="o-arrow">›</span></button>
+            <button class="opt" type="button" data-value="nada-trava"><span class="o-ico">💪</span><span>Nada me trava — só faltava o caminho</span><span class="o-arrow">›</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 15 INSTRUTOR -->
+      <section class="screen" data-screen>
+        <div class="card">
+          <span class="eyebrow">Quem vai te guiar</span>
+          <div class="instructor">
+            <span class="ga" aria-hidden="true">GA</span>
+            <div>
+              <h3>Guilherme Augusto</h3>
+              <p>Seller na Amazon desde 2024 e dono de loja própria na Shopify desde janeiro de 2026. Já passou pelo painel zerado — e aprendeu, na prática, o que faz a primeira venda acontecer.</p>
+            </div>
+          </div>
+          <div class="social-proof" style="box-shadow:none;margin-bottom:6px">
+            <span class="avatars" aria-hidden="true"><i style="background:#1463ff">MS</i><i style="background:#0aa86b">RT</i><i style="background:#7c4dff">JM</i><i style="background:#e8930c">+</i></span>
+            <p><span class="stars">★★★★★</span> 4,9/5<br><span>avaliação média de 2.400+ alunos</span></p>
+          </div>
+          <div class="for-grid">
+            <div class="for-card">
+              <h3 style="color:var(--green)">✓ É para você se…</h3>
+              <ul>
+                <li>Está começando do zero e quer o caminho certo</li>
+                <li>Já tem loja, mas ela não vende</li>
+                <li>Tem pouco tempo e precisa de um plano direto</li>
+                <li>Quer vender sem estoque ou com estoque pequeno</li>
+              </ul>
+            </div>
+            <div class="for-card">
+              <h3 style="color:var(--red)">✕ Não é para você se…</h3>
+              <ul>
+                <li>Procura dinheiro fácil sem fazer nada</li>
+                <li>Quer promessa de renda garantida</li>
+                <li>Não pretende dedicar nem 3h por semana</li>
+                <li>Já fatura alto e quer escala avançada</li>
+              </ul>
+            </div>
+          </div>
+          <button class="cta" type="button" data-next>Gerar meu diagnóstico final →</button>
+          <p class="cta-note">Suas respostas já foram analisadas. Falta só montar o resultado.</p>
+        </div>
+      </section>
+
+      <!-- 16 CARREGAMENTO -->
+      <section class="screen" data-screen id="loadingScreen">
+        <div class="card" style="text-align:center">
+          <span class="eyebrow">Montando seu plano</span>
+          <h2 style="margin-bottom:22px">Analisando suas respostas…</h2>
+          <div class="loading-pct" id="loadPct">0%</div>
+          <div class="load-track"><div class="load-fill" id="loadFill"></div></div>
+          <ul class="load-steps" id="loadSteps" style="text-align:left;max-width:420px;margin:0 auto">
+            <li><span class="l-ico">✓</span> Identificando seu estágio atual</li>
+            <li><span class="l-ico">✓</span> Mapeando seu maior gargalo</li>
+            <li><span class="l-ico">✓</span> Escolhendo sua trilha (do zero × loja parada)</li>
+            <li><span class="l-ico">✓</span> Montando o plano de 4 semanas</li>
+            <li><span class="l-ico">✓</span> Separando os bônus da sua turma</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 17 RESULTADO -->
+      <section class="screen" data-screen id="resultScreen">
+        <div class="card">
+          <span class="result-tag" id="resultTrack">Sua trilha</span>
+          <h2 id="resultTitle">Seu diagnóstico está pronto</h2>
+          <p class="lead" id="resultLead"></p>
+          <div class="result-grid">
+            <div class="result-box"><span>Maior gargalo</span><b id="resultBottleneck">—</b></div>
+            <div class="result-box"><span>Sua meta de 30 dias</span><b id="resultGoal">—</b></div>
+            <div class="result-box"><span>Ritmo do plano</span><b id="resultPace">—</b></div>
+            <div class="result-box"><span>Começo recomendado</span><b id="resultStart">—</b></div>
+          </div>
+          <div class="verdict" id="resultVerdict"></div>
+          <div style="height:22px"></div>
+          <button class="cta" type="button" data-next>Ver o plano completo e a oferta →</button>
+          <p class="cta-note">Sem compromisso: você decide depois de ver tudo.</p>
+        </div>
+      </section>
+
+      <!-- 18 OFERTA -->
+      <section class="screen" data-screen id="offerScreen">
+        <div class="card offer-hero">
+          <span class="eyebrow"><span class="dot"></span> <span id="offerTrack">Turma aberta</span></span>
+          <h2 id="offerTitle">O plano para sua loja sair do zero</h2>
+          <p class="lead" id="offerLead">O curso <strong>Primeira Venda na Shopify</strong> pega você exatamente onde você está e te leva, semana a semana, até a loja pronta para vender — sem improviso e sem gastar antes da hora.</p>
+          <div class="timer-bar" role="timer" aria-label="Tempo restante da condição especial">
+            <span>⏰ Condição da turma encerra em</span>
+            <span class="clock" id="timer">14:59</span>
+            <span style="color:#a9c6ff;font-size:13.5px">depois volta ao preço cheio</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>O que você recebe</h2>
+          <p class="sub">6 módulos diretos ao ponto, gravados na tela, para você aplicar junto — mesmo que nunca tenha mexido na Shopify.</p>
+          <div class="modules">
+            <article class="module"><span class="m-num">Módulo 1</span><h3>Fundamentos e escolha do produto</h3><p>Como escolher um produto com demanda real antes de gastar um real sequer.</p><ul><li>Pesquisa de demanda sem ferramentas pagas</li><li>Fornecedores e margem saudável</li><li>Validação rápida em 7 dias</li></ul></article>
+            <article class="module"><span class="m-num">Módulo 2</span><h3>Configuração da loja</h3><p>Sua Shopify pronta do jeito certo: domínio, tema, páginas essenciais e confiança.</p><ul><li>Tema rápido e bonito no celular</li><li>Páginas de troca, prazo e contato</li><li>Erros que fazem o cliente desistir</li></ul></article>
+            <article class="module"><span class="m-num">Módulo 3</span><h3>Página de produto que converte</h3><p>A página é onde a venda acontece — ou morre. Aprenda a montar a sua para vender.</p><ul><li>Foto, título e descrição que vendem</li><li>Prova social mesmo começando do zero</li><li>Oferta, urgência honesta e garantia</li></ul></article>
+            <article class="module"><span class="m-num">Módulo 4</span><h3>Pagamentos, frete e checkout</h3><p>Pix, cartão, frete sem susto e checkout enxuto para não perder venda no final.</p><ul><li>Gateway de pagamento passo a passo</li><li>Frete que não espanta o cliente</li><li>Recuperação de carrinho abandonado</li></ul></article>
+            <article class="module"><span class="m-num">Módulo 5</span><h3>Tráfego: orgânico e primeiros anúncios</h3><p>Gente entrando na loja todos os dias, começando sem gastar — e testando anúncio com pouco.</p><ul><li>Conteúdo que traz visita qualificada</li><li>Primeiro teste de anúncio com orçamento pequeno</li><li>Como ler os números e decidir</li></ul></article>
+            <article class="module"><span class="m-num">Módulo 6</span><h3>Pós-venda e métricas</h3><p>Depois da primeira venda: entregar bem, pedir avaliação e transformar 1 pedido em rotina.</p><ul><li>Atendimento que gera recompra</li><li>As 5 métricas que importam</li><li>Quando (e como) escalar</li></ul></article>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Bônus desta turma</h2>
+          <p class="sub">Ferramentas prontas para você não começar de uma página em branco.</p>
+          <div class="bonuses">
+            <article class="bonus"><span class="b-tag">Bônus 1</span><h3>Checklist de lançamento</h3><p>Os 47 itens para revisar antes de divulgar sua loja — na ordem certa, sem esquecer nada.</p><p class="b-val"><s>R$ 47</s> · <b>grátis hoje</b></p></article>
+            <article class="bonus"><span class="b-tag">Bônus 2</span><h3>Planilha de precificação</h3><p>Coloque custo, frete e taxas e descubra o preço certo sem vender no prejuízo.</p><p class="b-val"><s>R$ 67</s> · <b>grátis hoje</b></p></article>
+            <article class="bonus"><span class="b-tag">Bônus 3</span><h3>Modelos de página de produto</h3><p>3 estruturas de página prontas para copiar e adaptar ao seu produto.</p><p class="b-val"><s>R$ 97</s> · <b>grátis hoje</b></p></article>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Quem já saiu do painel zerado</h2>
+          <p class="sub">Alunos que estavam exatamente onde você está agora: loja parada, fatura chegando, vontade de desistir.</p>
+          <div class="testis">
+            <figure class="testi" style="margin:0">
+              <span class="stars">★★★★★</span>
+              <blockquote>“Minha loja ficou 2 meses no ar sem vender nada. Refiz a página do produto do jeito do módulo 3 e a primeira venda saiu em 12 dias. Chorei quando ouvi o plim.”</blockquote>
+              <p class="t-result">🎉 Primeira venda em 12 dias após refazer a página</p>
+              <figcaption><i style="background:#1463ff">MS</i><span><b>Mariana S.</b><span>Campinas · SP</span></span></figcaption>
+            </figure>
+            <figure class="testi" style="margin:0">
+              <span class="stars">★★★★★</span>
+              <blockquote>“Eu gastava com anúncio e não voltava nada. O problema não era o anúncio: era o checkout e o frete assustando todo mundo. Corrigi e destravou.”</blockquote>
+              <p class="t-result">📦 De 0 para 23 pedidos por semana</p>
+              <figcaption><i style="background:#0aa86b">RT</i><span><b>Rafael T.</b><span>Belo Horizonte · MG</span></span></figcaption>
+            </figure>
+            <figure class="testi" style="margin:0">
+              <span class="stars">★★★★★</span>
+              <blockquote>“Comecei do zero, sem produto e sem estoque, estudando à noite depois do trabalho. No terceiro mês a loja já pagava a fatura do cartão e sobrava.”</blockquote>
+              <p class="t-result">💰 R$ 4.800 no terceiro mês de loja</p>
+              <figcaption><i style="background:#7c4dff">JM</i><span><b>Juliana M.</b><span>Curitiba · PR</span></span></figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="price-card" id="priceCard">
+          <p class="from">Curso + 3 bônus: de <s>R$ 608</s> por apenas</p>
+          <p class="price-big"><small>R$</small> 197</p>
+          <p class="installments">à vista no Pix ou 12x de R$ 16,42 no cartão</p>
+          <ul class="includes">
+            <li><span class="ico">✓</span> Curso completo — 6 módulos <span class="val">R$ 397</span></li>
+            <li><span class="ico">✓</span> Bônus 1 · Checklist de lançamento <span class="val">R$ 47</span></li>
+            <li><span class="ico">✓</span> Bônus 2 · Planilha de precificação <span class="val">R$ 67</span></li>
+            <li><span class="ico">✓</span> Bônus 3 · Modelos de página de produto <span class="val">R$ 97</span></li>
+            <li><span class="ico">✓</span> Acesso por 12 meses, no seu ritmo <span class="val">incluso</span></li>
+            <li><span class="ico">✓</span> Certificado de conclusão <span class="val">incluso</span></li>
+          </ul>
+          <button class="cta" type="button" data-checkout>Quero montar minha loja →</button>
+          <p class="cta-note">Pagamento único · sem mensalidade do curso · acesso imediato</p>
+        </div>
+
+        <div class="guarantees">
+          <article class="guarantee">
+            <span class="shield">7<br>dias</span>
+            <div><h3>Garantia incondicional</h3><p>Entre, assista e aplique por 7 dias. Se não for para você, devolvemos 100% do valor. Sem perguntas, sem formulário de 10 páginas.</p></div>
+          </article>
+          <article class="guarantee">
+            <span class="shield">30<br>dias</span>
+            <div><h3>Garantia do plano</h3><p>Seguiu o plano de 4 semanas, fez os checklists e mesmo assim não vendeu? Você tem 30 dias para pedir o reembolso apresentando o que aplicou.</p></div>
+          </article>
+        </div>
+
+        <div class="section">
+          <h2>Perguntas frequentes</h2>
+          <div class="faq">
+            <details><summary>Preciso de CNPJ para começar?<span class="plus">+</span></summary><p class="a">Não. Você pode começar como pessoa física e formalizar quando as vendas justificarem. No curso mostramos o caminho mais simples para cada etapa, sem burocracia desnecessária no início.</p></details>
+            <details><summary>Funciona sem estoque?<span class="plus">+</span></summary><p class="a">Sim. O módulo 1 cobre modelos sem estoque (fornecedor envia direto ao cliente) e com estoque pequeno, com os prós e contras de cada um para você escolher com os olhos abertos.</p></details>
+            <details><summary>Já tenho loja e não vendo. Serve para mim?<span class="plus">+</span></summary><p class="a">Serve — metade dos alunos chega exatamente assim. A trilha “loja parada” começa pela auditoria da sua página, checkout e frete, que é onde a maioria das vendas está vazando.</p></details>
+            <details><summary>Quanto preciso investir em anúncios?<span class="plus">+</span></summary><p class="a">Você pode começar só no orgânico. Quando for testar anúncio, ensinamos testes pequenos e controlados — a ideia é validar antes de escalar, nunca apostar o dinheiro da fatura.</p></details>
+            <details><summary>Por quanto tempo tenho acesso?<span class="plus">+</span></summary><p class="a">12 meses de acesso a todos os módulos e bônus, para assistir no seu ritmo — inclusive só à noite, depois do trabalho, como a maioria dos alunos faz.</p></details>
+            <details><summary>E se eu não gostar?<span class="plus">+</span></summary><p class="a">Você tem 7 dias de garantia incondicional: pediu, devolvemos tudo. E, seguindo o plano por 30 dias sem vender, a garantia do plano também cobre você.</p></details>
+          </div>
+        </div>
+
+        <div class="final-cta">
+          <h2>Daqui a 6 meses, você vai desejar ter começado hoje</h2>
+          <p id="finalCtaText">O painel zerado não muda sozinho. Com o plano certo, as próximas 4 semanas podem ser as que tiram sua loja do lugar.</p>
+          <button class="cta" type="button" data-checkout>Quero montar minha loja por R$ 197 →</button>
+          <p style="margin:16px auto 0;font-size:13.5px">Garantia de 7 dias · acesso imediato · 12x de R$ 16,42</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- PAINEL LATERAL (desktop) -->
+    <aside class="side" aria-label="Painel ilustrativo de uma loja vendendo">
+      <div class="mock">
+        <div class="mock-head"><span class="dots"><i></i><i></i><i></i></span><span class="mock-url">minha-loja.myshopify.com/admin</span></div>
+        <div class="mock-body">
+          <div class="side-title">Hoje na sua loja <span class="live-pill">● ao vivo</span></div>
+          <div class="mock-grid" style="margin-top:14px">
+            <div class="stat"><span>Pedidos hoje</span><strong id="sideOrders">0</strong><em class="down" id="sideOrdersNote">▼ esperando o primeiro</em></div>
+            <div class="stat"><span>Vendas hoje</span><strong id="sideSales">R$ 0</strong><em class="down" id="sideSalesNote">a meta é sair do zero</em></div>
+          </div>
+          <div class="notif" id="sideNotif">
+            <span class="n-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7L5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/></svg></span>
+            <span><b id="sideNotifTitle">Nenhum pedido ainda</b><span id="sideNotifText">Faça o diagnóstico e descubra o que está travando suas vendas.</span></span>
+            <time>agora</time>
+          </div>
+          <div style="margin-top:16px" id="sideOrderList" hidden>
+            <div class="side-title" style="font-size:14px">Pedidos recentes</div>
+            <div class="order-row"><span class="order-ava">CS</span><span><b>Pedido #1048</b><span>Camila S. · São Paulo, SP</span></span><strong>R$ 89,90</strong></div>
+            <div class="order-row"><span class="order-ava">DP</span><span><b>Pedido #1047</b><span>Diego P. · Recife, PE</span></span><strong>R$ 129,90</strong></div>
+            <div class="order-row"><span class="order-ava">AL</span><span><b>Pedido #1046</b><span>Ana L. · Goiânia, GO</span></span><strong>R$ 64,90</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="social-proof">
+        <span class="avatars" aria-hidden="true"><i style="background:#1463ff">MS</i><i style="background:#0aa86b">RT</i><i style="background:#7c4dff">JM</i><i style="background:#e8930c">+</i></span>
+        <p><span class="stars">★★★★★</span> 4,9/5<br><span>2.400+ alunos saindo do zero</span></p>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    Primeira Venda na Shopify · com Guilherme Augusto — projeto conceitual de portfólio. Curso, depoimentos, resultados e valores exibidos são fictícios, criados para demonstração. Nenhuma venda real é realizada nesta página.
+  </footer>
+</div>
+
+<!-- CTA fixo da oferta (mobile) -->
+<div class="offer-sticky" id="offerSticky">
+  <div class="p"><span>de <s>R$ 608</s> por</span><b>R$ 197</b></div>
+  <button class="cta" type="button" data-checkout>Quero montar minha loja</button>
+</div>
+
+<!-- CHECKOUT DEMONSTRATIVO -->
+<div class="modal-back" id="checkoutBack" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+  <div class="modal">
+    <div id="checkoutMain">
+      <div class="modal-head">
+        <div>
+          <h2 id="checkoutTitle">Finalizar inscrição</h2>
+          <p class="q-help" style="margin-top:6px">Confira o resumo e escolha como pagar.</p>
+        </div>
+        <button class="close-btn" type="button" data-close-checkout aria-label="Fechar checkout">✕</button>
+      </div>
+
+      <div class="order-line">
+        <div>Primeira Venda na Shopify<span>6 módulos + 3 bônus · acesso por 12 meses</span></div>
+        <b>R$ 197,00</b>
+      </div>
+
+      <p style="font-weight:800;color:var(--navy);margin-top:20px">Quer acelerar? Adicione:</p>
+      <label class="bump">
+        <input type="checkbox" class="bump-input" value="37" data-name="Planilha de precificação avançada">
+        <span><b>Planilha de precificação avançada</b><span>Simule margem, desconto e frete grátis sem vender no prejuízo.</span></span>
+        <span class="bump-price">+ R$ 37</span>
+      </label>
+      <label class="bump">
+        <input type="checkbox" class="bump-input" value="97" data-name="Revisão da sua loja">
+        <span><b>Revisão da sua loja</b><span>Análise da sua página e checkout com lista do que corrigir primeiro.</span></span>
+        <span class="bump-price">+ R$ 97</span>
+      </label>
+
+      <p style="font-weight:800;color:var(--navy);margin-top:22px">Forma de pagamento</p>
+      <div class="pay-methods">
+        <label class="pay"><input type="radio" name="pay" value="pix" checked><span>Pix<small>aprovação imediata</small></span></label>
+        <label class="pay"><input type="radio" name="pay" value="cartao"><span>Cartão<small>em até 12x</small></span></label>
+      </div>
+
+      <div class="total-line"><span>Total hoje</span><output id="checkoutTotal">R$ 197,00</output></div>
+      <button class="cta" type="button" id="finishBtn">Finalizar inscrição →</button>
+      <p class="secure-note">🔒 Compra protegida · garantia incondicional de 7 dias</p>
+    </div>
+
+    <div id="checkoutDone" hidden style="text-align:center;padding:10px 0 4px">
+      <div class="success-ico"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+      <h2>Isso foi uma demonstração 🙂</h2>
+      <p class="lead" style="max-width:440px;margin:14px auto 0">Este checkout faz parte de um <strong>projeto conceitual de portfólio</strong>. Nenhum dado foi coletado e <strong>nenhuma cobrança foi feita</strong>.</p>
+      <p class="q-help" id="doneSummary" style="max-width:440px;margin:14px auto 0"></p>
+      <div style="height:24px"></div>
+      <button class="cta" type="button" data-close-checkout>Voltar para a página</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<a href="../../index.html#projetos" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:999;padding:8px 16px;border-radius:999px;background:#07080C;color:#E8EAF2;border:1px solid rgba(54,84,255,0.7);font:600 13px/1.2 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.35);text-decoration:none;white-space:nowrap;">&#8592; Voltar ao portf&#243;lio</a>
+</body>
+</html>
