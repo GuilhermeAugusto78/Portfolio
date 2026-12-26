@@ -864,8 +864,9 @@ const stepSimulation = (sim, dt, physics, time) => {
     const paintFaces = () => {
       const s = state.settings;
       const color = parseColor(s.cardColor, [1, 1, 1]);
-      const width = FACE_WIDTH;
-      const height = Math.round((FACE_WIDTH * layout.height) / layout.width);
+      const faceWidth = window.innerWidth < 768 ? 640 : FACE_WIDTH;
+      const width = faceWidth;
+      const height = Math.round((faceWidth * layout.height) / layout.width);
       if (frontCanvas.width !== width || frontCanvas.height !== height) {
         frontCanvas.width = width;
         frontCanvas.height = height;
@@ -1230,7 +1231,8 @@ const stepSimulation = (sim, dt, physics, time) => {
     const resize = () => {
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const maxDpr = window.innerWidth < 768 ? 1.5 : 2;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
       renderer.setSize(view.width, view.height, false);
       apply();
       render();
@@ -1294,7 +1296,7 @@ const stepSimulation = (sim, dt, physics, time) => {
       document.fonts.load('500 44px "Inter"'),
       document.fonts.load('500 38px "JetBrains Mono"')
     ]);
-    const timeout = new Promise((resolve) => setTimeout(resolve, 1500));
+    const timeout = new Promise((resolve) => setTimeout(resolve, 350));
     return Promise.race([loads, timeout]);
   }
 
@@ -1463,7 +1465,7 @@ const stepSimulation = (sim, dt, physics, time) => {
     ctx.fillStyle = '#3654FF';
     ctx.fillRect(0, H - 56, W, 56);
 
-    return canvas.toDataURL('image/png');
+    return canvas.toDataURL('image/webp', 0.92);
   }
 
   function drawBack(lang) {
@@ -1530,7 +1532,7 @@ const stepSimulation = (sim, dt, physics, time) => {
     ctx.fillStyle = '#3654FF';
     ctx.fillRect(0, H - 56, W, 56);
 
-    return canvas.toDataURL('image/png');
+    return canvas.toDataURL('image/webp', 0.92);
   }
 
   function drawStrap() {
@@ -1561,7 +1563,7 @@ const stepSimulation = (sim, dt, physics, time) => {
     ctx.fillText(label + label, 16, 24);
     ctx.fillText(label + label, 16, H - 24);
 
-    return canvas.toDataURL('image/png');
+    return canvas.toDataURL('image/webp', 0.92);
   }
 
   /* ------------------------------------------------------------------------

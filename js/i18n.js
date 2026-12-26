@@ -42,7 +42,7 @@ window.I18N_EN = {
 
   proj2_eyebrow: 'Liquid Sections · 2026',
   proj2_title: 'Custom Shopify Sections',
-  proj2_desc: 'Reusable Shopify section pack featuring an interactive bundle builder, clickable hotspot collection showcase, benefits grid, and sticky add-to-cart bar.',
+  proj2_desc: 'Reusable Shopify Liquid section pack (bundle builder, hotspots, benefits grid, and sticky bar) with real screenshots and downloadable .liquid files.',
 
   proj3_eyebrow: 'Web App · 2026',
   proj3_title: 'Shipping Tracker Page',

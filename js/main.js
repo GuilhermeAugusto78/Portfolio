@@ -182,7 +182,7 @@
           obs.unobserve(entry.target);
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+      { threshold: 0.04, rootMargin: '100px 0px' }
     );
     revealEls.forEach((el) => revealObserver.observe(el));
   }
@@ -375,11 +375,21 @@
             loadLanyard();
           }
         },
-        { rootMargin: '400px' }
+        { rootMargin: '1200px' }
       );
       lanyardObserver.observe(lanyardEl);
     } else {
       loadLanyard();
+    }
+
+    // Pré-carrega o módulo 3D em segundo plano quando o navegador estiver ocioso
+    const idleLoad = () => {
+      if (!lanyardStarted) loadLanyard();
+    };
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(idleLoad, { timeout: 1800 });
+    } else {
+      setTimeout(idleLoad, 1200);
     }
   }
 
